@@ -1,5 +1,5 @@
 # Use official lightweight HashiCorp Terraform image
-FROM hashicorp/terraform:1.7.5
+FROM hashicorp/terraform:1.17.3
 
 # Install bash for the script execution
 RUN apk add --no-cache bash curl
