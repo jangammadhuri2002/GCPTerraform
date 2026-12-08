@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Key step: Authenticate using Keyless Workload Identity Federation
       - name: Authenticate to GCP via WIF (Keyless)
