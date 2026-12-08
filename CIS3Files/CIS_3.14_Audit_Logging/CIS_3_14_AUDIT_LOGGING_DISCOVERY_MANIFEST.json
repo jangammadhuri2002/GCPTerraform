@@ -1,0 +1,167 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.14",
+  "safeguard_title": "Log Sensitive Data Access",
+  "discovery_mode": "ARCHITECTURAL_BASELINE_OFFLINE",
+  "timestamp": "2026-11-03T14:18:12.814250+00:00",
+  "target_project": "newaiproject-510015",
+  "environment": "dev",
+  "two_tier_audit_architecture": {
+    "layer_1_cloud_audit_logs": {
+      "monitored_services": [
+        {
+          "service": "storage.googleapis.com",
+          "log_types": [
+            "DATA_READ",
+            "DATA_WRITE",
+            "ADMIN_READ"
+          ],
+          "monitored_assets": [
+            "gs://newaiproject-510015-appraiso-evidence-dev",
+            "gs://newaiproject-510015-appraiso-quarantine-dev"
+          ]
+        },
+        {
+          "service": "secretmanager.googleapis.com",
+          "log_types": [
+            "DATA_READ",
+            "DATA_WRITE",
+            "ADMIN_READ"
+          ],
+          "monitored_assets": [
+            "projects/newaiproject-510015/secrets/appraiso-*"
+          ]
+        },
+        {
+          "service": "sqladmin.googleapis.com",
+          "log_types": [
+            "DATA_READ",
+            "DATA_WRITE",
+            "ADMIN_READ"
+          ],
+          "monitored_assets": [
+            "newaiproject-510015-sql-dev"
+          ]
+        }
+      ],
+      "compliance_log_bucket": {
+        "bucket_id": "appraiso-audit-logs-dev",
+        "location": "global",
+        "retention_days": 365,
+        "locked_policy_supported": true
+      },
+      "log_sinks": [
+        {
+          "sink_name": "appraiso-compliance-sink-dev",
+          "destination": "logging.googleapis.com/projects/newaiproject-510015/locations/global/buckets/appraiso-audit-logs-dev",
+          "captured_log_ids": [
+            "cloudaudit.googleapis.com/activity",
+            "cloudaudit.googleapis.com/data_access",
+            "cloudaudit.googleapis.com/system_event"
+          ]
+        },
+        {
+          "sink_name": "appraiso-gcs-log-archive-sink-dev",
+          "destination": "storage.googleapis.com/newaiproject-510015-appraiso-evidence-dev",
+          "role": "Nightly export for monthly Cloud DLP discovery profiling"
+        }
+      ]
+    },
+    "layer_2_application_audit_ledger": {
+      "database_engine": "Microsoft SQL Server 2019 Standard",
+      "table_name": "dbo.AppraisoAuditEvents",
+      "retention_period": "6 Years (2190 Days - Statutory Appraisal Lifecycle)",
+      "anti_tampering_mechanism": "TR_AppraisoAuditEvents_PreventTampering (INSTEAD OF UPDATE, DELETE Trigger with ROLLBACK)",
+      "captured_event_types": [
+        "SENSITIVE_READ",
+        "SENSITIVE_CHANGE",
+        "SENSITIVE_DELETE",
+        "SIGNED_URL_ISSUED",
+        "AI_SUGGESTION_GENERATED",
+        "HUMAN_OVERRIDE",
+        "REPORT_GENERATED"
+      ],
+      "secrets_logging_policy": "Strictly Prohibited - EventDetailsSummary stores sanitized metadata only; zero plaintext credentials or tokens"
+    }
+  },
+  "log_streams_catalog": [
+    {
+      "id": "DC-09",
+      "name": "Cloud Audit Admin Activity",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "GCS Data Access Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "Cloud SQL Data Access Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "Secret Manager Access Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "Cloud Armor WAF Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "Cloud DLP Findings Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-09",
+      "name": "Entra ID SSO Auth Logs",
+      "retention": "365 Days",
+      "tier": "Confidential"
+    },
+    {
+      "id": "DC-10",
+      "name": "Cloud Run stdout/stderr Traces",
+      "retention": "30 Days",
+      "tier": "Internal"
+    },
+    {
+      "id": "DC-10",
+      "name": "VPC Flow Logs",
+      "retention": "30 Days",
+      "tier": "Internal"
+    },
+    {
+      "id": "DC-10",
+      "name": "SQL Server Error Logs",
+      "retention": "30 Days",
+      "tier": "Internal"
+    },
+    {
+      "id": "DC-10",
+      "name": "Qdrant Vector DB System Logs",
+      "retention": "30 Days",
+      "tier": "Internal"
+    },
+    {
+      "id": "DC-10",
+      "name": "Mailgun Delivery Webhooks",
+      "retention": "30 Days",
+      "tier": "Internal"
+    },
+    {
+      "id": "DC-11",
+      "name": "Appraiso Central Audit Ledger",
+      "retention": "6 Years",
+      "tier": "Confidential"
+    }
+  ]
+}

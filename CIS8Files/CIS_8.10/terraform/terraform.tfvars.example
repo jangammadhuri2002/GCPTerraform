@@ -1,0 +1,6 @@
+# Example Terraform variables for Appraiso CIS 8.10 Audit Log Retention
+project_id            = "smart-audit-engine-prd"
+region                = "us-central1"
+storage_location      = "US"
+environment           = "prd"
+lock_retention_policy = false # Set to true ONLY when ready to permanently lock production retention

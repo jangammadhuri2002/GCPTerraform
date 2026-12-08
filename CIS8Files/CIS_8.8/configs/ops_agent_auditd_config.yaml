@@ -1,0 +1,22 @@
+# Appraiso Enterprise Cybersecurity Governance
+# CIS Control 8: Safeguard 8.8 — Collect Command-Line Audit Logs
+# Google Cloud Ops Agent Configuration for Linux VMs
+# File Path on VM: /etc/google-cloud-ops-agent/config.yaml
+
+logging:
+  receivers:
+    auditd_logs:
+      type: files
+      include_paths:
+        - /var/log/audit/audit.log
+      record_log_file_path: true
+
+  processors:
+    auditd_parser:
+      type: parse_json
+
+  service:
+    pipelines:
+      auditd_pipeline:
+        receivers:
+          - auditd_logs

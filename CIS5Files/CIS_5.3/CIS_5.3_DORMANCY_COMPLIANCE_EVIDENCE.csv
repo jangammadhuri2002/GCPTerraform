@@ -1,0 +1,11 @@
+account_email,person_name,system_location,account_status,last_sign_in,days_inactive,compliance_status,finding_detail
+devops.lead@appraiso.com,DevOps Lead,Google Cloud Identity,Active,2026-11-03,2,PASS,Compliant Active: Inactive for 2 days (Within 45-day threshold).
+cloud.admin@appraiso.com,Cloud Admin,Google Cloud Identity,Active,2026-11-01,4,PASS,Compliant Active: Inactive for 4 days (Within 45-day threshold).
+contractor.former@appraiso.com,Former Contractor,Google Cloud Identity,Suspended / Disabled,2026-05-10,179,PASS,Compliant: Account is dormant (179 days) and properly SUSPENDED/DISABLED.
+dormant.user@appraiso.com,Dormant User,Google Cloud Identity,Active,2026-08-01,96,FAIL,NON-COMPLIANT: Account is ACTIVE but has been inactive for 96 days (Exceeds 45-day limit).
+sarah.jenkins@appraiso.com,Sarah Jenkins,Cloud Identity Platform / Firebase,Active,2026-11-02,3,PASS,Compliant Active: Inactive for 3 days (Within 45-day threshold).
+kavita.rao@appraiso.com,Kavita Rao,Cloud Identity Platform / Firebase,Active,2026-11-04,1,PASS,Compliant Active: Inactive for 1 days (Within 45-day threshold).
+terminated.support@appraiso.com,Terminated Support,Cloud Identity Platform / Firebase,Suspended / Disabled,2026-06-15,143,PASS,Compliant: Account is dormant (143 days) and properly SUSPENDED/DISABLED.
+rajesh.kumar@appraiso.com,Rajesh Kumar,GCP Console & App,Active,2026-11-04,1,PASS,Compliant Active: Inactive for 1 days (Within 45-day threshold).
+priya.sharma@appraiso.com,Priya Sharma,GCP Console,Active,2026-11-04,1,PASS,Compliant Active: Inactive for 1 days (Within 45-day threshold).
+amit.verma@appraiso.com,Amit Verma,Application Portal,Active,2026-11-04,1,PASS,Compliant Active: Inactive for 1 days (Within 45-day threshold).

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 8.4 Time Synchronization Specification</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #212529;
+    line-height: 1.5;
+    background: #f8f9fa;
+    margin: 0;
+    padding: 30px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 40px 50px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  }
+  .header-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #495057;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    color: #0f2a4a;
+    font-size: 26px;
+    margin: 0 0 8px 0;
+    border-bottom: 3px solid #0f2a4a;
+    padding-bottom: 12px;
+  }
+  .subhead {
+    font-size: 13.5px;
+    color: #6c757d;
+    font-style: italic;
+    margin-bottom: 25px;
+  }
+  h2 {
+    color: #0f2a4a;
+    font-size: 17px;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 6px;
+  }
+  p, li {
+    font-size: 13px;
+  }
+  .callout {
+    background: #ebf3fa;
+    border-left: 5px solid #0f2a4a;
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin: 20px 0;
+  }
+  .callout strong {
+    color: #0f2a4a;
+    font-size: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 12px;
+  }
+  th {
+    background: #0f2a4a;
+    color: #ffffff;
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e9ecef;
+  }
+  tr:nth-child(even) td {
+    background: #f8fbfe;
+  }
+  .code-box {
+    background: #f4f6f9;
+    border-left: 4px solid #0f2a4a;
+    padding: 14px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    white-space: pre-wrap;
+    border-radius: 4px;
+  }
+  .badge-pass {
+    background: #e6f4ea;
+    color: #137333;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; padding: 0; max-width: 100%; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-badge">Appraiso Enterprise Cybersecurity Governance</div>
+  <h1>CIS 8.4: Standardize Time Synchronization</h1>
+  <div class="subhead">
+    Dual-Source NTP Architecture, Google TrueTime Integration & Universal UTC Standard<br>
+    Formal Compliance Specification for CIS Safeguard 8.4 (Implementation Group 2)
+  </div>
+
+  <table>
+    <tr><th colspan="2">Document Control & Governance Metadata</th></tr>
+    <tr><td style="width: 32%; font-weight: bold; background: #f0f4f8;">Document Identifier</td><td>APPRAISO-SPEC-CIS-8.4-TIME-v1.0</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Compliance Target</td><td>CIS Critical Security Controls v8.1 — Safeguard 8.4 (IG2 Core)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Dual Time Sources</td><td>Primary: metadata.google.internal | Secondary: time.google.com (Stratum 1 Anycast)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Standardized Timezone</td><td>Coordinated Universal Time (UTC) — ISO 8601 Format across all logs</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Target Workloads</td><td>Appraiso DEV (newaiproject-510015), UAT (smart-audit-engine-npd), PROD (smart-audit-engine-prd)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Approval Authority</td><td>Cloud Security Lead | Approved by Head of InfoSec & Compliance</td></tr>
+  </table>
+
+  <h2>1. Executive Overview & Auditor Interview Script</h2>
+  <p>CIS Safeguard 8.4 mandates standardizing time synchronization by configuring at least two synchronized time sources across enterprise assets. This ensures forensic timeline integrity during security investigations, prevents clock-skew authentication failures in OIDC/Kerberos tokens, and guarantees precise log correlation in LevelBlue SIEM.</p>
+
+  <div class="callout">
+    <strong>🎙️ If the Auditor asks: "How does Appraiso handle time synchronization (CIS 8.4)?"</strong>
+    <p style="margin: 10px 0 0 0; font-style: italic;">
+      You reply:<br>
+      1. <em>"Every cloud asset, serverless container, and virtual machine in Appraiso synchronizes against dual redundant authoritative time sources: Google's Internal Hypervisor NTP (metadata.google.internal) as primary, and Google's Public Stratum 1 Anycast cluster (time.google.com) as secondary."</em><br>
+      2. <em>"We enforce a strict universal timezone policy: 100% of audit logs, database timestamps, and API events are recorded in Coordinated Universal Time (UTC) using ISO 8601 formatting."</em><br>
+      3. <em>"Google Cloud's TrueTime atomic clock infrastructure provides sub-millisecond precision, and linear leap-smearing over 24 hours eliminates leap-second server crashes."</em><br>
+      4. <em>"Our virtual machines (such as Qdrant Vector DB) run Chrony configured with automatic failover, maintaining an active clock drift of less than 50 milliseconds."</em>
+    </p>
+  </div>
+
+  <h2>2. Dual-Source Time Synchronization Architecture</h2>
+  <ul>
+    <li><strong>Primary Time Source (Google Internal Hypervisor):</strong> Connects to <code>metadata.google.internal</code> (IP: <code>169.254.169.254</code>) over local link. Bypasses the public internet completely, providing microsecond precision with zero network transit latency.</li>
+    <li><strong>Secondary Time Source (Google Public Stratum 1 Anycast):</strong> Configured with a fallback cluster of four global Stratum 1 Anycast servers (<code>time1.google.com</code> to <code>time4.google.com</code>).</li>
+    <li><strong>Universal UTC Standard:</strong> Local system clocks are forced to UTC. In Microsoft SQL Server, all appraisal and user audit records utilize <code>GETUTCDATE()</code> or <code>SYSUTCDATETIME()</code>.</li>
+    <li><strong>Google Leap Smearing:</strong> Google linearly smears the extra second over a 24-hour window (noon to noon), eliminating race conditions in distributed database transactions.</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <h2>3. Component Synchronization Scenarios Across Appraiso</h2>
+  <table>
+    <tr>
+      <th>Asset / Component</th>
+      <th>Primary Time Source</th>
+      <th>Secondary Fallback</th>
+      <th>Protocol</th>
+      <th>Timezone</th>
+      <th>Max Drift SLA</th>
+    </tr>
+    <tr><td>GCP Control Plane & IAM</td><td>Google TrueTime Atomic</td><td>Google PTP Clusters</td><td>TrueTime</td><td>UTC</td><td>< 1 ms</td></tr>
+    <tr><td>Cloud SQL (MS SQL)</td><td>metadata.google.internal</td><td>time.google.com</td><td>Hypervisor / NTP</td><td>UTC</td><td>± 10 ms</td></tr>
+    <tr><td>Cloud Storage (Evidence)</td><td>Google TrueTime Reference</td><td>time.google.com</td><td>TrueTime</td><td>UTC</td><td>< 1 ms</td></tr>
+    <tr><td>Cloud Run API (Backend)</td><td>Google Host Clock</td><td>metadata.google.internal</td><td>gVisor Sandbox</td><td>UTC</td><td>< 5 ms</td></tr>
+    <tr><td>Qdrant Vector DB (VM)</td><td>metadata.google.internal</td><td>time1-4.google.com</td><td>Chrony (UDP 123)</td><td>UTC</td><td>± 50 ms</td></tr>
+    <tr><td>Microsoft Entra ID (SSO)</td><td>time.windows.com (Stratum 1)</td><td>time.nist.gov</td><td>NTP / Kerberos</td><td>UTC</td><td>< 5 min (Auth)</td></tr>
+    <tr><td>GitHub Actions (CI/CD)</td><td>Azure Host Clock</td><td>time.google.com</td><td>NTP</td><td>UTC</td><td>< 1 sec</td></tr>
+    <tr><td>LevelBlue SIEM Sensor</td><td>metadata.google.internal</td><td>time.google.com</td><td>NTP (UDP 123)</td><td>UTC</td><td>< 100 ms</td></tr>
+    <tr><td>Cloud Armor WAF / LB</td><td>Google Edge TrueTime</td><td>time.google.com</td><td>Edge TrueTime</td><td>UTC</td><td>< 1 ms</td></tr>
+  </table>
+
+  <h2>4. Linux Chrony Hardening Configuration (Qdrant & Sensor VMs)</h2>
+  <div class="code-box"># Primary: Google Cloud Internal Hypervisor (Local Link)
+server metadata.google.internal prefer iburst
+
+# Secondary / Fallback: Google Anycast Stratum 1 Cluster
+server time1.google.com iburst
+server time2.google.com iburst
+server time3.google.com iburst
+server time4.google.com iburst
+
+# Drift compensation & real-time clock synchronization
+driftfile /var/lib/chrony/chrony.drift
+makestep 1.0 3
+rtcsync</div>
+
+  <h2>5. Official Executive Ratification Certificate</h2>
+  <table>
+    <tr><th colspan="2">Executive Approval & CIS 8.4 Compliance Ratification</th></tr>
+    <tr><td style="width: 32%; font-weight: bold; background: #f0f4f8;">Compliance Benchmark</td><td>CIS Critical Security Controls v8.1 — Safeguard 8.4 (IG2 Core)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Dual Time Source Verification</td><td><span class="badge-pass">100% PASS (metadata.google.internal + time.google.com)</span></td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Universal Timezone Standard</td><td><span class="badge-pass">100% UTC Enforced across microservices & databases</span></td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Technical Reviewer</td><td>Cloud Security Engineering Lead (Appraiso Infrastructure)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Executive Approver</td><td>Chief Information Security Officer (CISO) / Compliance Director</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

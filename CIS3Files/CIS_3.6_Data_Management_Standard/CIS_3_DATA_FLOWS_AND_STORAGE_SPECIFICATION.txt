@@ -1,0 +1,376 @@
+================================================================================
+APPRAISO CIS CONTROLS v8.1 - CIS 3 DATA PROTECTION SPECIFICATION
+IN-DETAIL DATA STORES & NETWORK DATA FLOWS ARCHITECTURE SPECIFICATION
+================================================================================
+Document Reference    : APPRAISO-CIS-DATA-INVENTORY-FLOWS-001
+Applicable Controls   : CIS 3.1, CIS 3.2, CIS 3.3, CIS 3.4, CIS 3.6, CIS 3.7,
+                        CIS 3.8, CIS 3.10, CIS 3.11, CIS 3.13, CIS 3.14
+Target Environments   : DEV (newaiproject-510015)
+                        NPD (smart-audit-engine-npd)
+                        QA  (smart-audit-engine-qa)
+                        PROD (smart-audit-engine-prd)
+Scope                 : Complete Technical Inventory of Storage Repositories & Network Flows
+Status                : AUDIT READY & COMPLIANCE VALIDATED
+================================================================================
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & SYSTEM TOPOLOGY
+--------------------------------------------------------------------------------
+CIS Safeguards 3.2, 3.6, and 3.8 require organizations to:
+  1. "Establish and maintain a technical inventory of all data stores." (CIS 3.2)
+  2. "Classify, inventory, restrict, encrypt, retain, monitor, and dispose of data." (CIS 3.6)
+  3. "Document every data flow, including source, destination, protocol, encryption, 
+      and classification tier." (CIS 3.8)
+
+This document provides the complete, authoritative specification of:
+  PART A: In-Detail Data Stores Inventory (Where data is stored at rest).
+  PART B: In-Detail Network Data Flows (How data travels across trust boundaries).
+
+HIGH-LEVEL DATA FLOW & STORAGE TOPOLOGY:
+```
+[ Dealership Mobile Device / Tablet ]
+                  │
+                  ├──► (FLOW-01: Direct V4 Signed Upload / HTTPS TLS 1.3)
+                  │         │
+                  │         ▼
+                  │    [ Google Cloud Storage (GCS) ]
+                  │    • Evidence Bucket (DC-01) - 365d Lifecycle
+                  │    • Quarantine Bucket (DC-12) - 30d Lifecycle
+                  │
+                  └──► (FLOW-03: Ingress API Request / HTTPS TLS 1.3)
+                            │
+                            ▼
+               [ Cloud Run Backend API Container ]
+                  │
+                  ├──► (FLOW-04: Private TDS Port 1433 / SSL Enforced)
+                  │         │
+                  │         ▼
+                  │    [ Google Cloud SQL (MS SQL Server) ]
+                  │    • Users & Dealers (DC-02, DC-18)
+                  │    • Appraisals & Jobs (DC-04)
+                  │    • AI Analysis Findings (DC-07)
+                  │    • Immutable Audit Events (DC-09)
+                  │
+                  ├──► (FLOW-05: Private VPC Port 6333 / TLS)
+                  │         │
+                  │         ▼
+                  │    [ Qdrant Vector Database VM ]
+                  │    • Vehicle Damage Embeddings (DC-05)
+                  │
+                  ├──► (FLOW-06: Private Google API / TLS 1.3)
+                  │         │
+                  │         ▼
+                  │    [ Google Vertex AI (Gemini 1.5 Pro) ]
+                  │    • Stateless Multimodal Vision Inspection
+                  │
+                  └──► (FLOW-07: Private Google API / TLS 1.3)
+                            │
+                            ▼
+                       [ Google Secret Manager ]
+                       • 10 Canonical Runtime Secrets (DC-08)
+```
+
+--------------------------------------------------------------------------------
+2. PART A: IN-DETAIL DATA STORES INVENTORY (WHERE DATA IS STORED)
+--------------------------------------------------------------------------------
+Associated CSV File: CIS3Files/CIS_3_DATA_STORES_INVENTORY.csv
+
+1. CATEGORY DC-01: APPRAISAL PHOTO & VIDEO EVIDENCE
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud Storage (GCS)
+   - Resource Target URI    : gs://${PROJECT_ID}-appraiso-evidence-${ENV}
+   - Bucket Subdirectories  : /appraisal-media/{appraisal_id}/*.jpg, *.mp4
+   - Stored Payload Content : High-resolution exterior 360-spins, interior cabin, 
+                              odometer cluster, and chassis VIN stamped images.
+   - Retention Policy       : 365 Days (1 Year) from transaction completion timestamp 
+                              enforced via GCS Lifecycle rule (daysSinceCustomTime: 365).
+   - Noncurrent Versions    : Automatically purged 30 days after replacement.
+   - Soft-Delete Recovery   : 7-day grace window (604,800 seconds) before permanent physical block shred.
+   - Encryption at Rest     : Google-Managed Encryption Keys (GMEK) AES-256 (FIPS 140-2 validated).
+   - Access & Isolation     : Uniform Bucket-Level Access (UBLA = true), Public Access Prevention 
+                              (PAP = enforced), 0 public principals, V4 signed URLs only.
+
+2. CATEGORY DC-02: DEALERSHIP USERS & IDENTITY (PII)
+   - Classification Tier    : Restricted (PII)
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server 2019 Standard)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.DealerUsers, dbo.Users
+   - Stored Payload Content : FullName, CorporateEmail, PhoneNumber, LastLoginIP, 
+                              PasswordHash (Argon2id), RoleEnum, MFAEnabled.
+   - Retention Policy       : Active User Employment + 6 Years post-contract termination.
+   - Disposal Routine       : Scheduled Stored Procedure (dbo.sp_Appraiso_Data_Disposal_Routine) 
+                              overwrites FullName and Email with cryptographic SHA-256 hashes 
+                              (ANONYMIZED_USER_xxx) per GDPR Article 17 (Right to be Forgotten).
+   - Encryption at Rest     : GMEK AES-256 + SQL Server Transparent Data Encryption (TDE).
+   - Access & Isolation     : Private VPC IP only (no public IP address), SSL Mode = ENCRYPTED_ONLY, 
+                              least-privilege database logins restricted to Cloud Run SA.
+
+3. CATEGORY DC-03 & DC-18: DEALERSHIP DIRECTORY & LOCATION MASTER
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.DealerDetails, dbo.Dealers
+   - Stored Payload Content : DealerCode, LegalBusinessName, BillingAddress, City, 
+                              CountryCode, TaxID/VATNumber, RegionalManagerId, OEMProgramCode.
+   - Retention Policy       : Active Dealership Agreement Duration + 6 Years post-termination.
+   - Disposal Routine       : Dealer record status deprecation followed by 6-year archival purge.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+   - Access & Isolation     : Private VPC IP only, TLS 1.2+ mandatory.
+
+4. CATEGORY DC-04: APPRAISAL METADATA & INSPECTION WORKFLOWS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.AppraisalJobs, dbo.Jobs, dbo.BucketEvidenceURLs
+   - Stored Payload Content : AppraisalId, VehicleVIN, Make, Model, ProductionYear, 
+                              OdometerMileage, InspectionStatus, CompletionTimestamp.
+   - Retention Policy       : 6 Years (2,190 Days) from transaction sign-off timestamp.
+   - Disposal Routine       : Stored Procedure cascade purge deletes dependent AI analysis, 
+                              evidence URL pointers, then hard-deletes parent job row.
+   - Backup Retention       : 30 days of daily automated backups + 7-day Point-in-Time Recovery.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+   - Access & Isolation     : Private VPC network isolation, SQL audit trigger logging.
+
+5. CATEGORY DC-05: AI MULTIMODAL VECTOR EMBEDDINGS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Qdrant Vector Database
+   - Resource Target URI    : Compute Engine: qdrant-${ENV}-vm (Internal VPC Private IP)
+   - Vector Collections     : smart_audit_collection, Ford_Italy, volvo
+   - Stored Payload Content : 1536-dimensional dense vector embeddings representing damage 
+                              patterns, AppraisalId, DamageCategory (Dent, Scratch, Glass).
+   - Retention Policy       : 6 Years (Synchronized with parent appraisal in Cloud SQL).
+   - Disposal Routine       : Qdrant REST API Point ID Deletion (/collections/{name}/points/delete). 
+                              Decommissioned programs dropped via DELETE /collections/{name}.
+   - Encryption at Rest     : Google Persistent Disk Default Encryption (AES-256).
+   - Access & Isolation     : Internal VPC private subnet, Port 6333 firewalled exclusively to Cloud Run SA.
+
+6. CATEGORY DC-06: GEOGRAPHIC MARKETS & LOCALIZATION MASTER
+   - Classification Tier    : Internal
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.Markets, dbo.LanguageCodes
+   - Stored Payload Content : MarketId, CountryCode, DefaultLanguage, OEMStandardId, CurrencyCode.
+   - Retention Policy       : Permanent platform configuration (updated as OEM markets expand).
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+
+7. CATEGORY DC-07: AI ANALYSIS DETAILS & DAMAGE FINDINGS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.AIAnalysisDetails
+   - Stored Payload Content : AuditId, BodyPanelIdentified, DetectedDentsCount, ScratchSeverityScore, 
+                              SuggestedLaborHours, EstimatedRepairCost, ModelConfidenceRating.
+   - Retention Policy       : 6 Years (2,190 Days) from audit sign-off timestamp.
+   - Disposal Routine       : Cascade-purged with parent appraisal record.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+
+8. CATEGORY DC-08: RUNTIME SECRETS, KEYS & API TOKENS
+   - Classification Tier    : Restricted
+   - Actual Storage Service : Google Cloud Secret Manager
+   - Resource Target URI    : projects/${PROJECT_ID}/secrets/appraiso-${ENV}-*
+   - Managed Secrets        : 10 Canonical Secrets (appraiso-db-credentials, qdrant-api-key, 
+                              mailgun-api-key, entra-id-client-secret, firebase-admin-sa-key, 
+                              gcs-signed-url-key, recaptcha-enterprise-key, dlp-crypto-surrogate-key, 
+                              pubsub-oidc-secret, appraiso-jwt-session-secret).
+   - Retention Policy       : 90-Day Automated Rotation Schedule (rotation_period = "7776000s").
+   - Disposal Routine       : Old secret versions destroyed immediately upon rotation; HSM key zeroization.
+   - Encryption at Rest     : Cloud KMS AES-256 Google Hardware Security Modules (HSMs).
+   - Access & Isolation     : roles/secretmanager.secretAccessor bound strictly to runtime SA per secret.
+
+9. CATEGORY DC-09: CLOUD AUDIT LOGS & CERTIFIED REPORTS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud Logging & Google Cloud Storage
+   - Resource Target URI    : gs://${PROJECT_ID}-appraiso-audit-reports-${ENV} & Compliance Log Bucket
+   - Retention Policy       : 365 Days in Cloud Logging Compliance Bucket / 6 Years for final PDF reports.
+   - Disposal Routine       : GCS Object Lifecycle deletion + Cloud Logging bucket TTL expiration.
+   - Encryption at Rest     : GMEK AES-256 (FIPS 140-2).
+   - Access & Isolation     : Immutable logging bucket (optional bucket lock), write-once audit sink.
+
+10. CATEGORY DC-10: SYSTEM TRACES & OPERATIONAL LOGS
+    - Classification Tier    : Internal
+    - Actual Storage Service : Google Cloud Logging (_Default Log Bucket)
+    - Stored Payload Content : Cloud Run stdout/stderr operational traces, API response latencies, errors.
+    - Retention Policy       : 30 Days.
+    - Disposal Routine       : Automated Cloud Logging Log Bucket TTL expiration.
+    - PII Protection         : In-app logging middleware masks sensitive fields (***REDACTED***).
+
+11. CATEGORY DC-11: INFRASTRUCTURE STATE & BUILD ARTIFACTS
+    - Classification Tier    : Internal
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-tfstate
+    - Stored Payload Content : Terraform remote state files, resource configuration metadata.
+    - Retention Policy       : Versioned state; noncurrent versions purged after 30 days.
+    - Encryption at Rest     : GMEK AES-256.
+    - Access & Isolation     : UBLA = true, PAP = enforced, restricted strictly to Cloud Build / CI-CD.
+
+12. CATEGORY DC-12: QUARANTINE FILES & UNVERIFIED UPLOADS
+    - Classification Tier    : Confidential (Untrusted Media)
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-appraiso-quarantine-${ENV}
+    - Stored Payload Content : Unverified mobile uploads, non-whitelisted MIME types, pending antivirus scan.
+    - Retention Policy       : 30 Days from upload timestamp.
+    - Disposal Routine       : GCS Object Lifecycle Delete (age: 30) + 7d soft-delete grace window.
+    - Access & Isolation     : UBLA = true, PAP = enforced, Write-Only intake permission for runtime SA.
+
+13. CATEGORY DC-21: OEM BRAND & PROGRAM LOGOS
+    - Classification Tier    : Public
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-appraiso-static-assets-${ENV}
+    - Stored Payload Content : Ford, Volvo, BMW, Audi vector SVG/PNG logos, dealer portal banners.
+    - Retention Policy       : Active OEM Program Duration.
+    - Disposal Routine       : Manual object deletion upon OEM program sunset.
+    - Access & Isolation     : Public CDN read-only cache; no write access.
+
+14. CATEGORY DC-22: AUDITOR STAFF DIRECTORY
+    - Classification Tier    : Confidential (PII)
+    - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+    - Database Tables        : dbo.AuditorStaff
+    - Stored Payload Content : StaffId, EmployeeName, AuditorEmail, AssignedOEMs, CertificationId.
+    - Retention Policy       : Active Employment Duration.
+    - Disposal Routine       : SQL User Deprecation and PII Anonymization upon contract end.
+
+--------------------------------------------------------------------------------
+3. PART B: IN-DETAIL NETWORK DATA FLOWS (HOW DATA TRAVELS)
+--------------------------------------------------------------------------------
+Associated CSV File: CIS3Files/CIS_3_DATA_FLOWS_INVENTORY.csv
+
+FLOW-01: DEALER DIRECT MEDIA UPLOAD (MOBILE BROWSER -> GCS)
+- Source Component       : Dealership Mobile Tablet / Smartphone Web Browser
+- Destination Component  : Google Cloud Storage (Evidence Bucket: gs://*-evidence-*)
+- Network Path           : Public Internet -> Google Front End (GFE) direct ingest
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.3 Enforced (Modern cipher suites)
+- Authentication Method  : Google Cloud Storage V4 Pre-Signed Upload URL (15-min TTL)
+- Data Categories        : DC-01 (Appraisal Photos/Videos), DC-12 (Quarantine)
+- Classification Tier    : Confidential
+- Detailed Narrative     : When a dealer captures appraisal photos, the Cloud Run backend generates 
+                           a cryptographic V4 signed PUT URL. The mobile browser streams the binary 
+                           image directly into GCS via an in-memory HTML5 stream. No unencrypted photo 
+                           is ever cached or written to the tablet's local storage drive.
+
+FLOW-02: USER AUTHENTICATION & SINGLE SIGN-ON (SSO)
+- Source Component       : Dealer Web Browser / Auditor Laptop
+- Destination Component  : Microsoft Entra ID (Azure AD) / Google Identity Platform
+- Network Path           : Public Internet via HTTPS
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.3 Enforced
+- Authentication Method  : OAuth 2.0 / OpenID Connect (OIDC) Multi-Factor Authentication (MFA)
+- Data Categories        : DC-02 (User Identity PII)
+- Classification Tier    : Restricted (PII)
+- Detailed Narrative     : Dealer submits credentials to Entra ID. Upon successful MFA challenge, 
+                           Entra ID returns an asymmetric RS256 signed ID token containing the user's 
+                           claims, which the client passes to Cloud Run for session establishment.
+
+FLOW-03: APPLICATION API INGRESS TRAFFIC
+- Source Component       : Dealer Web Client / Mobile Application
+- Destination Component  : Google Cloud Run Backend API
+- Network Path           : Public Internet -> Global External HTTPS Load Balancer + Cloud Armor WAF -> Cloud Run
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.2+ / TLS 1.3 (Google-Managed SSL Certificate)
+- Authentication Method  : Bearer JWT Session Token verified by Cloud Run auth middleware
+- Data Categories        : DC-04 (Appraisal Parameters), DC-06 (Locale), DC-18 (Dealer ID)
+- Classification Tier    : Confidential
+- Detailed Narrative     : Cloud Armor WAF inspects requests against OWASP Top 10 rules. Authorized 
+                           requests pass to the backend container to initiate appraisal workflows.
+
+FLOW-04: DATABASE QUERY & TRANSACTION FLOW (BACKEND -> CLOUD SQL)
+- Source Component       : Google Cloud Run Backend Container
+- Destination Component  : Google Cloud SQL (Microsoft SQL Server 2019 Standard)
+- Network Path           : Internal Private VPC Network via Serverless VPC Access Connector
+- Port & Protocol        : Port 1433 (TDS)
+- Encryption in Transit  : TLS 1.2+ Enforced (ssl_mode = "ENCRYPTED_ONLY")
+- Authentication Method  : SQL Server Master/App credentials retrieved securely from Secret Manager
+- Data Categories        : DC-02 (Users), DC-04 (Appraisals), DC-07 (AI Findings), DC-18 (Dealers)
+- Classification Tier    : Restricted & Confidential
+- Detailed Narrative     : Cloud Run queries Cloud SQL exclusively over a private IP (10.x.x.x) via 
+                           VPC peering. The database has zero public internet route (ipv4_enabled = false). 
+                           Transactions execute atomically and log audit events to dbo.AppraisoAuditEvents.
+
+FLOW-05: VECTOR SIMILARITY SEARCH FLOW (BACKEND -> QDRANT)
+- Source Component       : Google Cloud Run Backend Container
+- Destination Component  : Qdrant Vector Database VM
+- Network Path           : Internal Private VPC Subnet
+- Port & Protocol        : Port 6333 (HTTP/gRPC)
+- Encryption in Transit  : TLS Enforced
+- Authentication Method  : API Key Authentication (qdrant-api-key retrieved from Secret Manager)
+- Data Categories        : DC-05 (1536-dimensional AI Vector Embeddings)
+- Classification Tier    : Confidential
+- Detailed Narrative     : Cloud Run sends normalized vehicle damage vectors to Qdrant to perform 
+                           cosine similarity search against historical repair databases.
+
+FLOW-06: MULTIMODAL AI DAMAGE INSPECTION FLOW (BACKEND -> VERTEX AI)
+- Source Component       : Google Cloud Run Backend Container
+- Destination Component  : Google Vertex AI (Gemini 1.5 Pro / Multimodal Vision API)
+- Network Path           : Private Google APIs (Private Google Access internal backbone)
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.3 Enforced
+- Authentication Method  : IAM Service Account OAuth2 Bearer Token (appraiso-backend SA)
+- Data Categories        : DC-01 (Inspection Image URIs), DC-07 (Damage Findings)
+- Classification Tier    : Confidential
+- Detailed Narrative     : Cloud Run passes GCS image URIs and inspection prompts to Vertex AI. 
+                           Gemini analyzes vehicle panels, identifies scratches/dents, and returns 
+                           structured damage findings. Prompts are stateless and never used for model training.
+
+FLOW-07: RUNTIME CREDENTIAL RETRIEVAL FLOW (BACKEND -> SECRET MANAGER)
+- Source Component       : Google Cloud Run Backend Container
+- Destination Component  : Google Secret Manager API
+- Network Path           : Private Google APIs (Private Google Access internal backbone)
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.3 Enforced
+- Authentication Method  : roles/secretmanager.secretAccessor bound strictly to appraiso-backend SA
+- Data Categories        : DC-08 (Database Passwords, API Keys, JWT Secrets)
+- Classification Tier    : Restricted
+- Detailed Narrative     : On boot or secret rotation alert, Cloud Run fetches decrypted keys directly 
+                           into protected container RAM buffers. No plaintext secrets are written to disk.
+
+FLOW-08: ASYNCHRONOUS AUDIT LOG EXPORT FLOW (LOGGING -> GCS SINK)
+- Source Component       : Google Cloud Logging Compliance Sink
+- Destination Component  : Google Cloud Storage (Evidence Bucket /log-archive/)
+- Network Path           : Internal Google Cloud asynchronous batch export pipeline
+- Port & Protocol        : Internal Google Backbone
+- Encryption in Transit  : Google Internal Infrastructure AES-256
+- Authentication Method  : Unique Sink Service Account with roles/storage.objectCreator
+- Data Categories        : DC-09 (Cloud Audit Logs), DC-10 (Operational Traces)
+- Classification Tier    : Confidential & Internal
+- Detailed Narrative     : Cloud Logging sink batches audit logs, IAM data access events, and container 
+                           logs, exporting nightly JSON files to gs://${PROJECT}-appraiso-evidence-${ENV}/log-archive/.
+
+FLOW-09: SENSITIVE DATA PROTECTION (DLP) DISCOVERY PROFILING
+- Source Component       : Sensitive Data Protection (Cloud DLP) Service Agent
+- Destination Component  : Google Cloud Storage (Evidence & Quarantine Buckets)
+- Network Path           : Internal Google Cloud DLP inspection pipeline
+- Port & Protocol        : Internal Google Backbone
+- Encryption in Transit  : Google Internal Infrastructure AES-256
+- Authentication Method  : service-<NUM>@dlp-api.iam.gserviceaccount.com (roles/storage.objectViewer)
+- Data Categories        : DC-01 (Evidence), DC-12 (Quarantine), DC-09 (Logs)
+- Classification Tier    : Confidential
+- Detailed Narrative     : Google DLP inspects evidence files and exported logs monthly for 8 infoTypes 
+                           (VIN, Email, SSN, Credit Cards, etc.) to discover accidental PII leakage.
+
+FLOW-10: AUTOMATED SECRET ROTATION ALERT FLOW
+- Source Component       : Google Cloud Secret Manager
+- Destination Component  : Google Cloud Pub/Sub Topic -> Backend Cloud Run Service
+- Network Path           : Internal Google Cloud Pub/Sub push notification pipeline
+- Port & Protocol        : Port 443 (HTTPS)
+- Encryption in Transit  : TLS 1.3 Enforced
+- Authentication Method  : OIDC Service Account Token verification (pubsub-oidc-secret)
+- Data Categories        : DC-08 (Rotation Notification Metadata)
+- Classification Tier    : Restricted
+- Detailed Narrative     : When a secret reaches its 90-day rotation deadline, Secret Manager emits an 
+                           alert to Pub/Sub to trigger automated key renewal without downtime.
+
+FLOW-11: AUTOMATED DATA DISPOSAL EXECUTION FLOW
+- Source Component       : Google Cloud Scheduler / SQL Cron
+- Destination Component  : Google Cloud SQL Database
+- Network Path           : Internal Private VPC Network via Serverless VPC Access
+- Port & Protocol        : Port 1433 (TDS)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Authentication Method  : DBA Execution Role (EXEC dbo.sp_Appraiso_Data_Disposal_Routine)
+- Data Categories        : DC-02 (Terminated User PII), DC-04 (Expired Appraisals > 6 Years)
+- Classification Tier    : Restricted & Confidential
+- Detailed Narrative     : Scheduled maintenance routine executes stored procedure to cascade-purge 
+                           completed appraisals older than 6 years and permanently anonymize offboarded user PII.
+
+================================================================================
+END OF SPECIFICATION - APPRAISO-CIS-DATA-INVENTORY-FLOWS-001
+================================================================================

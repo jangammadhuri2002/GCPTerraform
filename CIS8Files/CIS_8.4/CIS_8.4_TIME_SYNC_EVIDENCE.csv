@@ -1,0 +1,6 @@
+"Time_Source_Name","Hostname","Resolved_IP","Source_Type","Network_Status","Compliance_Score"
+"Google Public Stratum 1 Anycast (Primary)","time.google.com","216.239.35.0","External Public NTP","RESOLVED & REACHABLE","PASS (CIS 8.4 Dual Source)"
+"Google Anycast Node 1 (Redundant)","time1.google.com","216.239.35.0","External Public NTP","RESOLVED & REACHABLE","PASS (CIS 8.4 Dual Source)"
+"Google Anycast Node 2 (Redundant)","time2.google.com","216.239.35.4","External Public NTP","RESOLVED & REACHABLE","PASS (CIS 8.4 Dual Source)"
+"Google Cloud Hypervisor NTP (Internal)","metadata.google.internal","169.254.169.254","Internal GCP Metadata Link","RESERVED (GCP Internal Link 169.254.169.254)","PASS (CIS 8.4 Dual Source)"
+"Active System Clock Reference","MC100032281","Local Host","Host Operating Clock","Drift Offset: +/- 156 ms (Max Allowed: 500ms)","PASS (Within SLA)"

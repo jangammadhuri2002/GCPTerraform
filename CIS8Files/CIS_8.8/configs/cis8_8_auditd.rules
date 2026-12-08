@@ -1,0 +1,32 @@
+## Appraiso Enterprise Cybersecurity Governance
+## CIS Control 8: Safeguard 8.8 — Collect Command-Line Audit Logs
+## Linux Audit Daemon (auditd) Configuration: Command-Line & Process Execution Tracking
+## File Path on Linux VMs: /etc/audit/rules.d/cis8_8_audit.rules
+
+# Delete all existing rules and set buffer size
+-D
+-b 8192
+
+# Failure mode: 1 = print warning message, 2 = kernel panic (use 1 for SaaS stability)
+-f 1
+
+# Monitor 64-bit command execution (execve and execveat)
+-a always,exit -F arch=b64 -S execve -k cmdline_execution
+-a always,exit -F arch=b64 -S execveat -k cmdline_execution
+
+# Monitor 32-bit command execution (for multi-arch compatibility)
+-a always,exit -F arch=b32 -S execve -k cmdline_execution
+-a always,exit -F arch=b32 -S execveat -k cmdline_execution
+
+# Monitor executions from suspicious world-writable directories
+-a always,exit -F dir=/tmp -F perm=x -k suspicious_exec
+-a always,exit -F dir=/var/tmp -F perm=x -k suspicious_exec
+-a always,exit -F dir=/dev/shm -F perm=x -k suspicious_exec
+
+# Monitor privilege escalation commands
+-w /usr/bin/sudo -p x -k priv_escalation
+-w /bin/su -p x -k priv_escalation
+-w /usr/bin/pkexec -p x -k priv_escalation
+
+# Lock the audit configuration to prevent tampering (must be last rule)
+-e 2

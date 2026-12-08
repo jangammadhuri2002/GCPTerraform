@@ -1,0 +1,6 @@
+﻿bucket_name,location,public_access_prevention_cis_3_3,ubla_enabled_cis_3_3,category_id_cis_3_2,data_class_cis_3_7,public_access_tag,confidentiality_status,retention_period_cis_3_4,managed_by
+newaiproject-510015-appraiso-evidence-dev,US-CENTRAL1,enforced,,dc-01,confidential,no,confidential,365_days,terraform
+newaiproject-510015-appraiso-quarantine-dev,US-CENTRAL1,enforced,,dc-12,confidential,no,confidential,30_days,terraform
+newaiproject-510015-tfstate,US-CENTRAL1,enforced,,,,,,,
+newaiproject-510015_cloudbuild,US,inherited,,,,,,,
+run-sources-newaiproject-510015-us-central1,US-CENTRAL1,inherited,,,,,,,

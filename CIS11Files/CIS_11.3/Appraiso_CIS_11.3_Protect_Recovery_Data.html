@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 11.3 - Protect Recovery Data (SOP)</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; margin: 0; padding: 32px; background: #f8fafc; }
+  .container { max-width: 1200px; margin: 0 auto; background: #ffffff; padding: 36px 42px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #475569; text-transform: uppercase; }
+  h1 { color: #0f2a4a; margin: 6px 0 4px 0; font-size: 26px; }
+  .subtitle { color: #475569; font-style: italic; margin-bottom: 22px; }
+  h2 { color: #0f2a4a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 28px; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px 0; font-size: 13px; }
+  th { background: #0f2a4a; color: #ffffff; text-align: left; padding: 9px 10px; }
+  td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge-pass { display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  ul { line-height: 1.65; }
+  @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">Appraiso AI Vehicle Audit Platform — Security Governance</div>
+  <h1>CIS 11.3: Protect Recovery Data (SOP)</h1>
+  <div class="subtitle">CIS Critical Security Controls v8 / v8.1 — Safeguard 11.3 (Implementation Group 1)</div>
+
+  <table>
+    <tr><th style="width:28%;">Document Attribute</th><th>Value</th></tr>
+    <tr><td><strong>Document ID &amp; Version</strong></td><td><code>POL-SEC-CIS-11.3</code> (v1.0.0)</td></tr>
+    <tr><td><strong>Target Scope</strong></td><td>All Backup Targets &amp; Repositories (DEV <code>newaiproject-510015</code>, NPD, QA, PROD)</td></tr>
+    <tr><td><strong>Cryptographic Standards</strong></td><td>FIPS 140-2 AES-256 at Rest | TLS 1.2+ &amp; SSL ENCRYPTED_ONLY in Transit</td></tr>
+    <tr><td><strong>Access Controls</strong></td><td>Least-Privilege IAM (Runtime SA has ZERO delete rights on recovery stores)</td></tr>
+    <tr><td><strong>Perimeter &amp; Immutability</strong></td><td>PAP=enforced, UBLA=true, Object Versioning, 7-Day Soft Delete</td></tr>
+    <tr><td><strong>Approval Status</strong></td><td><span class="badge-pass">APPROVED &amp; ACTIVE (CYCLE 1 BASELINE)</span></td></tr>
+  </table>
+
+  <h2>1. Cryptographic Security &amp; Perimeter Standards</h2>
+  <table>
+    <tr><th>Storage Target</th><th>Encryption at Rest</th><th>Encryption in Transit</th><th>Public Access Prevention</th><th>Integrity Controls</th></tr>
+    <tr><td><strong>Cloud SQL Backups</strong></td><td>AES-256 (TDE / GMEK)</td><td>TLS 1.2+ (SSL ENCRYPTED_ONLY)</td><td>Private VPC Peering Only</td><td>Continuous WAL Checksums + DBCC CHECKDB</td></tr>
+    <tr><td><strong>Evidence Buckets</strong></td><td>AES-256 (GMEK / KMS)</td><td>TLS 1.3 / 1.2 HTTPS</td><td>Enforced</td><td>Object Versioning + 7d Soft Delete + CRC32C</td></tr>
+    <tr><td><strong>Signed Audit Reports</strong></td><td>AES-256 (GMEK / KMS)</td><td>TLS 1.3 / 1.2 HTTPS</td><td>Enforced</td><td>Object Versioning + Retention Policy + MD5</td></tr>
+    <tr><td><strong>Qdrant Disk Snapshots</strong></td><td>AES-256 Hypervisor Block</td><td>Google Encrypted Private Backbone</td><td>Internal VPC Only</td><td>Snapshot Block-Level SHA-256 Checksums</td></tr>
+    <tr><td><strong>Secret Manager Secrets</strong></td><td>Cloud KMS AES-256 HSM</td><td>TLS 1.2+ HTTPS</td><td>GCP IAM Only</td><td>Immutable Prior Versions</td></tr>
+  </table>
+
+  <h2>2. Complete Backup Data Protection Matrix</h2>
+  <table>
+    <tr><th>ID</th><th>Target Resource</th><th>Storage Type</th><th>Enc Rest</th><th>Enc Transit</th><th>PAP</th><th>Allowed Readers</th><th>Denied Operations</th><th>Integrity</th></tr>
+    <tr><td><strong>BKP-SQL-01</strong></td><td>${PROJECT_ID}-sql-${ENV} Automated Backups</td><td>Cloud SQL Internal Backup Storage</td><td>AES-256 (Google-Managed / TDE)</td><td>TLS 1.2+ / SSL ENCRYPTED_ONLY</td><td>N/A (Private VPC IP Only)</td><td>roles/cloudsql.admin / Cloud SQL Service Agent</td><td>Runtime SA delete denied; accidental deletion_protection=true</td><td>Continuous Write-Ahead Log (WAL) checksums + DBCC CHECKDB</td></tr>
+<tr><td><strong>BKP-GCS-01</strong></td><td>gs://${PROJECT_ID}-appraiso-evidence-${ENV}</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK / Cloud KMS)</td><td>TLS 1.2+ HTTPS (Google GFE Ingress)</td><td>Enforced</td><td>roles/storage.objectViewer (Runtime SA)</td><td>storage.objects.delete on noncurrent versions denied to runtime SA</td><td>Object Versioning + 7-Day Soft Delete (604800s) + CRC32C</td></tr>
+<tr><td><strong>BKP-GCS-02</strong></td><td>audit_signed_bucket* / smart-audit-report*</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>roles/storage.objectViewer (Audit Reviewers)</td><td>Runtime SA modification or deletion denied</td><td>Object Versioning + Retention Policy + MD5/CRC32C</td></tr>
+<tr><td><strong>BKP-GCE-01</strong></td><td>qdrant-${ENV}-vm Persistent SSD Disk Snapshots</td><td>GCE Resource Policy Snapshots</td><td>AES-256 (Google Persistent Disk Encryption)</td><td>Google Encrypted Private Backbone</td><td>N/A (Internal VPC Only)</td><td>roles/compute.viewer / Backup Service Agent</td><td>Runtime SA delete denied; on_source_disk_delete=KEEP_AUTO_SNAPSHOTS</td><td>Persistent Disk snapshot delta block-level SHA-256 integrity</td></tr>
+<tr><td><strong>BKP-GCS-03</strong></td><td>${PROJECT_ID}-qdrant-backup-${ENV} (npd/prod-qdrant-backup)</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>roles/storage.objectViewer (Platform Ops)</td><td>Public read/write denied; Runtime SA delete denied</td><td>Object Versioning + 7-Day Soft Delete + CRC32C</td></tr>
+<tr><td><strong>BKP-GCS-04</strong></td><td>r1appraisosql / smart-audit-*-sql-backup-files</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>roles/cloudsql.admin (DBA only)</td><td>Runtime SA read/write denied; public access blocked</td><td>Object Versioning + 7-Day Soft Delete</td></tr>
+<tr><td><strong>BKP-SEC-01</strong></td><td>projects/${PROJECT_ID}/secrets/appraiso-*</td><td>Google Secret Manager</td><td>Cloud KMS AES-256 HSM</td><td>TLS 1.2+ HTTPS</td><td>N/A (GCP IAM Only)</td><td>roles/secretmanager.secretAccessor (Runtime SA)</td><td>Secret version destroy denied to application runtime</td><td>Immutable Version History (prior versions undeletable by SA)</td></tr>
+<tr><td><strong>BKP-GCS-05</strong></td><td>gs://${PROJECT_ID}-tfstate</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>appraiso-deployer SA (WIF Pipeline)</td><td>All human direct writes denied; runtime SA denied</td><td>Object Versioning (10 versions) + 7-Day Soft Delete</td></tr>
+<tr><td><strong>BKP-GCS-06</strong></td><td>appraiso_*_reference_documents / daf_documents*</td><td>Cloud Storage (GCS)</td><td>AES-256 (GMEK)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>roles/storage.objectViewer</td><td>Public write denied; runtime delete denied</td><td>Object Versioning + 7-Day Soft Delete</td></tr>
+<tr><td><strong>BKP-GCS-07</strong></td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}</td><td>Cloud Storage (GCS Recovery Vault)</td><td>AES-256 (GMEK / KMS)</td><td>TLS 1.2+ HTTPS</td><td>Enforced</td><td>Security Auditor / Disaster Recovery Lead</td><td>Runtime SA completely blocked (Zero IAM access)</td><td>Object Versioning + 90-Day Retention Policy + 7-Day Soft Delete</td></tr>
+  </table>
+
+  <h2>3. Separation of Duties &amp; Least Privilege</h2>
+  <ul>
+    <li><strong>Runtime SA Restrictions:</strong> <code>appraiso-backend-${ENV}</code> is restricted to <code>roles/storage.objectViewer</code> and <code>roles/storage.objectCreator</code>; zero permission to delete objects or modify versions.</li>
+    <li><strong>Deletion Protection:</strong> Cloud SQL instances enforce <code>deletion_protection = true</code>.</li>
+    <li><strong>Bucket Lockdown:</strong> Every recovery bucket enforces <code>public_access_prevention = "enforced"</code> and <code>uniform_bucket_level_access = true</code>.</li>
+  </ul>
+
+  <h2>4. Annual Executive Approval Record</h2>
+  <table>
+    <tr><th>Cycle</th><th>Review Date</th><th>Reviewed By</th><th>Approved By</th><th>Status</th></tr>
+    <tr><td>Cycle 1 (Initial)</td><td>November 13, 2026</td><td>Cloud Security Engineering Lead</td><td>Head of Information Security &amp; Compliance</td><td><span class="badge-pass">COMPLIANT &amp; RATIFIED</span></td></tr>
+  </table>
+</div>
+</body>
+</html>

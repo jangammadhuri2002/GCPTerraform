@@ -1,0 +1,5 @@
+project_id       = "smart-audit-engine-prd"
+vpc_network_name = "appraiso-prd-vpc"
+dns_policy_name  = "appraiso-prd-dns-logging-policy"
+siem_project_id  = "msxi-secops-central"
+siem_topic_name  = "levelblue-dns-query-logs"

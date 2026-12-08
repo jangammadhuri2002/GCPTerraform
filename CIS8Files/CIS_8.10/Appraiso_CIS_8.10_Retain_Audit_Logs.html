@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 8.10 - Retain Audit Logs</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #0f2a4a; border-bottom: 2px solid #0f2a4a; padding-bottom: 10px; font-size: 26px; }
+  h2 { color: #1e3a8a; margin-top: 30px; font-size: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  .badge { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 4px; background: #e0f2fe; color: #0369a1; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+  th { background-color: #0f2a4a; color: white; }
+  tr:nth-child(even) { background-color: #f8fafc; }
+  .callout { background-color: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 20px 0; border-radius: 4px; }
+  code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+  <span class="badge">CIS Controls v8.1 — Safeguard 8.10 (IG3)</span>
+  <h1>Appraiso Enterprise Security Governance</h1>
+  <h2>CIS Control 8.10: Retain Audit Logs</h2>
+  <p><strong>Status:</strong> Active & Verified | <strong>Retention Standard:</strong> 400 Days Immutable | <strong>Target Tech:</strong> Google Cloud Logging, Cloud Storage Bucket Lock | <strong>SIEM:</strong> MSXI LevelBlue</p>
+  
+  <div class="callout">
+    <strong>Auditor Plain-English Definition:</strong><br>
+    Appraiso enforces a unified 400-day immutable audit log retention standard across all cloud and application environments, exceeding the CIS 8.10 90-day/1-year requirement by 35 days. Audit logs transition automatically through an optimized 4-tier lifecycle (Hot in Cloud Logging for 30d -> Warm in Nearline for 60d -> Cold Archive in Coldline for 310d -> Secure Deletion at Day 401). An automated Legal Hold procedure suspends deletion during active litigation.
+  </div>
+
+  <h2>1. Storage Lifecycle Tiering Specifications</h2>
+  <table>
+    <tr><th>Lifecycle Tier</th><th>Age Range</th><th>Storage Mechanism</th><th>Purpose & SLA</th></tr>
+    <tr><td><strong>Hot Tier</strong></td><td>0 – 30 Days</td><td>Cloud Logging (_Default) / SIEM</td><td>Real-time alert correlation & sub-second search</td></tr>
+    <tr><td><strong>Warm Tier</strong></td><td>31 – 90 Days</td><td>Cloud Storage Nearline</td><td>Operational incident response (< 1 min SLA)</td></tr>
+    <tr><td><strong>Cold Archive Tier</strong></td><td>91 – 400 Days</td><td>Cloud Storage Coldline (Locked)</td><td>Immutable compliance retention (400-day Bucket Lock)</td></tr>
+    <tr><td><strong>Secure Purge</strong></td><td>Day 401+</td><td>Automated GCS Lifecycle Deletion</td><td>GDPR / CCPA data minimization & storage limitation</td></tr>
+  </table>
+
+  <h2>2. 1-Click Verification Command</h2>
+  <pre><code>powershell -ExecutionPolicy Bypass -File CIS8Files/CIS_8.10/scripts/audit_log_retention_compliance.ps1 -ProjectId "newaiproject-510015"</code></pre>
+  <p>Generates auditor-ready evidence registers: <code>CIS_8.10_RETENTION_EVIDENCE.csv</code> and <code>CIS_8.10_RETENTION_AUDIT_REPORT.md</code>.</p>
+</body>
+</html>

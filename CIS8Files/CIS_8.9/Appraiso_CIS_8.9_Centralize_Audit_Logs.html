@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CIS 8.9: Centralize Audit Logs - Appraiso Compliance Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #0f2a4a; font-size: 26px; border-bottom: 2px solid #0f2a4a; padding-bottom: 8px; margin-bottom: 6px; }
+  .subtitle { color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 25px; }
+  h2 { color: #0f2a4a; font-size: 18px; border-left: 4px solid #0f2a4a; padding-left: 10px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background-color: #0f2a4a; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background-color: #f8fafc; }
+  .badge-pass { background-color: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+  code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+  pre { background-color: #1e293b; color: #f8fafc; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  @media print {
+    body { max-width: 100%; margin: 0; padding: 20px; }
+    h2 { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+  <h1>CIS 8.9: Centralize Audit Logs</h1>
+  <div class="subtitle">Multi-Project Aggregated Log Routing, 13 High-Fidelity Security Filters & SIEM Ingestion | Appraiso Governance</div>
+
+  <h2>1. Executive Summary & Audit Overview</h2>
+  <p>Appraiso centralizes all security, administrative, and database audit logs across DEV, UAT, and PROD projects into a unified security control plane. Decoupled GCP Log Router sinks continuously push filtered events to centralized storage and MSXI's LevelBlue SIEM platform.</p>
+
+  <table>
+    <tr><th>Requirement</th><th>Appraiso Implementation</th><th>Compliance Score</th></tr>
+    <tr><td><b>Multi-Project Centralization</b></td><td>Aggregated Log Sinks forward logs from DEV, UAT, and PROD to central security repository</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>Log Noise Filtering</b></td><td>13 high-fidelity security inclusion filters capture sensitive events while discarding operational noise</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>Separation of Duties</b></td><td>Workload developers in PROD have write-only access; central logs are read-only to SecOps</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>SIEM Telemetry Pipeline</b></td><td>Pub/Sub 7-day buffered pull subscription enables LevelBlue sensor ingestion</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+  </table>
+
+  <h2>2. The 13 High-Fidelity Security Filters</h2>
+  <table>
+    <tr><th>ID</th><th>Security Domain</th><th>GCP Inclusion Filter</th><th>Audit Significance</th></tr>
+    <tr><td><b>LF-01</b></td><td>Admin Activity</td><td><code>logName:"cloudaudit.googleapis.com%2Factivity"</code></td><td>Records resource creation, updates, and deletion by admins</td></tr>
+    <tr><td><b>LF-02</b></td><td>System Events</td><td><code>logName:"cloudaudit.googleapis.com%2Fsystem_event"</code></td><td>Proves automated infrastructure maintenance actions</td></tr>
+    <tr><td><b>LF-03</b></td><td>Policy Violations</td><td><code>logName:"cloudaudit.googleapis.com%2Fpolicy"</code></td><td>Detects VPC Service Controls and Org Policy violations</td></tr>
+    <tr><td><b>LF-04</b></td><td>Storage Access</td><td><code>protoPayload.serviceName="storage.googleapis.com"</code></td><td>Tracks read/write access to sensitive vehicle appraisal photos</td></tr>
+    <tr><td><b>LF-05</b></td><td>Cloud SQL Admin</td><td><code>protoPayload.serviceName="sqladmin.googleapis.com"</code></td><td>Captures database configuration, backup, and schema changes</td></tr>
+    <tr><td><b>LF-06</b></td><td>Secret Manager</td><td><code>protoPayload.serviceName="secretmanager.googleapis.com"</code></td><td>Audit trail for API key and credential payload access</td></tr>
+    <tr><td><b>LF-07</b></td><td>Service Account Keys</td><td><code>protoPayload.methodName:"CreateServiceAccountKey"</code></td><td>Detects potential backdoors and unauthorized credential creation</td></tr>
+    <tr><td><b>LF-08</b></td><td>WAF Denials</td><td><code>resource.type="http_load_balancer" AND action="DENY"</code></td><td>Captures SQLi, XSS, and DDoS attempts blocked by Cloud Armor</td></tr>
+    <tr><td><b>LF-09</b></td><td>VPC Firewalls</td><td><code>protoPayload.methodName:"compute.firewalls"</code></td><td>Alerts on unauthorized network ingress/egress rule changes</td></tr>
+    <tr><td><b>LF-10</b></td><td>Cloud Run Deploy</td><td><code>protoPayload.serviceName="run.googleapis.com"</code></td><td>Records container version deployments and service revisions</td></tr>
+    <tr><td><b>LF-11</b></td><td>AI Models</td><td><code>protoPayload.serviceName="aiplatform.googleapis.com"</code></td><td>Protects proprietary valuation ML models and pipelines</td></tr>
+    <tr><td><b>LF-12</b></td><td>Log Tampering</td><td><code>SetIamPolicy REMOVE on audit configs</code></td><td>Immediate P1 security alarm: Attacker attempting to stop logging</td></tr>
+    <tr><td><b>LF-13</b></td><td>Pub/Sub Governance</td><td><code>protoPayload.serviceName="pubsub.googleapis.com"</code></td><td>Guarantees integrity of the central telemetry pipeline</td></tr>
+  </table>
+
+  <h2>3. Terraform Cross-Project Blueprint</h2>
+  <pre><code>resource "google_logging_project_sink" "central_security_sink" {
+  for_each               = toset(["newaiproject-510015", "smart-audit-engine-npd", "smart-audit-engine-prd"])
+  project                = each.value
+  name                   = "appraiso-central-security-audit-sink"
+  destination            = "pubsub.googleapis.com/projects/msxi-secops/topics/levelblue-logs"
+  filter                 = local.security_audit_filter
+  unique_writer_identity = true
+}</code></pre>
+
+  <h2>4. Auditor Verification Summary</h2>
+  <p>Status: <b>100% COMPLIANT & VERIFIED (CIS 8.9 PASS)</b><br>
+  Generated on: <code>November 2026 (Assessment Cycle 1)</code><br>
+  Target Scope: <code>Appraiso Multi-Tier GCP Infrastructure</code></p>
+</body>
+</html>

@@ -1,0 +1,151 @@
+================================================================================
+CIS CONTROLS v8.1 - SAFEGUARD 3.4 (DATA RETENTION AND DISPOSAL MANAGEMENT)
+DATA DISPOSAL POLICY & IMPLEMENTATION SPECIFICATION REPORT
+================================================================================
+Organization        : MSXI / Appraiso
+Target GCP Project  : newaiproject-510015
+Environment         : DEV (appraiso-dev)
+Region              : us-central1
+Generated Date      : October 27, 2026
+Audit Item Scope    : Define disposal per data class, GCS lifecycle/soft-delete,
+                      database purge routines, Qdrant vector deletion, and
+                      encrypted data crypto-shredding policy.
+Status              : COMPLIANT / IMPLEMENTED
+================================================================================
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & DISPOSAL STANDARD
+--------------------------------------------------------------------------------
+In accordance with CIS Controls v8.1 Safeguard 3.4 and MSXI Data Classification
+Register v1.2, data disposal within the Appraiso platform is defined strictly
+per Data Classification Tier.
+
+Automated disposal is enforced through infrastructure lifecycle rules, database
+purge routines, and vector index drops. In alignment with MSXI security guidance,
+disposal of encrypted data relies on physical and logical block erasure rather
+than key destruction, as standard Google-managed encryption keys (GMEK) are in use.
+
+--------------------------------------------------------------------------------
+2. DATA DISPOSAL DEFINITION PER CLASSIFICATION TIER
+--------------------------------------------------------------------------------
+
+TIER 1: RESTRICTED (PII)
+* Representative Assets : Dealership Users, Auditor Staff, Personal Credentials (DC-02).
+* System of Record      : Cloud SQL (Users Table).
+* Retention Threshold   : Active user employment + 6 years post-termination.
+* Disposal Trigger Event: Employee offboarding or formal GDPR/LGPD "Right to be Forgotten" request.
+* Disposal Method       : Database Purge Routine & Hard Anonymization. PII fields (full_name,
+                          email, phone, ip_address) are permanently overwritten with cryptographic
+                          hashes or nullified, breaking any linkage to historical appraisal audits.
+* Soft-Delete Window    : 0 Days (Immediate transactional anonymization).
+
+TIER 2: CONFIDENTIAL (BUSINESS & AUDIT DATA)
+* Representative Assets :
+  - DC-01: Appraisal Video & Photo Evidence (Cloud Storage: gs://*-evidence-*).
+  - DC-04: Appraisal Metadata & Job Workflows (Cloud SQL: Appraisals, Jobs).
+  - DC-05: AI Multimodal Vector Embeddings (Qdrant: smart_audit_collection).
+  - DC-07: AI Analysis Details & Findings (Cloud SQL: AI Analysis Table).
+  - DC-09: Certified Audit Reports & Signatures (Cloud Storage: gs://*-audit-reports-*).
+  - DC-12: Quarantine Uploads & Suspicious Files (Cloud Storage: gs://*-quarantine-*).
+  - DC-18: Dealership Directory & Location Master (Cloud SQL: Dealers Table).
+* Retention Thresholds  :
+  - Evidence (DC-01)   : 365 Days (1 Year) from transaction completion.
+  - Quarantine (DC-12) : 30 Days from upload date.
+  - Audits (DC-04/09)  : 6 Years (2190 Days) from audit sign-off.
+  - Vectors (DC-05)    : 6 Years (Synchronized with parent audit record).
+* Disposal Methods      :
+  - Cloud Storage      : Automated GCS Object Lifecycle Management rules (Delete action)
+                         followed by Google Cloud 7-day soft-delete expiration.
+  - Cloud SQL          : Scheduled SQL Archival/Purge Stored Procedures (Hard row deletion).
+  - Qdrant Vector DB   : Qdrant REST API Point ID deletion (/collections/{name}/points/delete).
+
+TIER 3: INTERNAL (SYSTEM CONFIGURATION & OPERATIONAL TRACES)
+* Representative Assets :
+  - DC-06: Geographic Markets & Languages (Cloud SQL).
+  - DC-10: System Traces & Operational Logs (Cloud Logging).
+  - DC-11: Terraform Infrastructure State (Cloud Storage: gs://*-tfstate).
+* Retention Thresholds  :
+  - Logs (DC-10)       : 30 Days (Operational Logs) / 365 Days (Security Sinks).
+  - State (DC-11)      : 30 Days for noncurrent state versions.
+* Disposal Methods      :
+  - Logs               : Google Cloud Logging Sink TTL & Log Bucket Expiration.
+  - State              : Automated GCS noncurrent version lifecycle purge.
+
+TIER 4: PUBLIC (BRAND LOGOS & MARKETING ASSETS)
+* Representative Assets : OEM Program Logos (DC-21).
+* System of Record      : Cloud Storage (gs://*-static-assets-*).
+* Disposal Method       : Manual bucket object deletion upon OEM program retirement.
+
+--------------------------------------------------------------------------------
+3. CLOUD STORAGE (GCS) DISPOSAL & SOFT-DELETE SETTINGS (IMPLEMENTED)
+--------------------------------------------------------------------------------
+Cloud Storage disposal operates on a two-phase automated purge cycle:
+
+Phase 1: Automated Lifecycle Rule Execution
+• Evidence Store (gs://newaiproject-510015-appraiso-evidence-dev | DC-01):
+  - Rule 1: 'daysSinceCustomTime: 365' -> Executes Delete action 365 days after
+    the appraisal transaction completion timestamp.
+  - Rule 2: 'daysSinceNoncurrentTime: 30, numNewerVersions: 2' -> Executes Delete
+    action on superseded versions after 30 days.
+• Quarantine Store (gs://newaiproject-510015-appraiso-quarantine-dev | DC-12):
+  - Rule: 'age: 30' -> Executes Delete action 30 days after initial file upload.
+
+Phase 2: Soft-Delete Retention & Permanent Physical Shredding
+• Both buckets are actively configured with:
+  soft_delete_policy:
+    retentionDurationSeconds: 604800 (7 Days)
+• During this 7-day grace window, deleted objects are invisible to normal API
+  requests and reserved strictly for disaster/accidental deletion recovery.
+• Upon expiration of the 604,800-second window, Google Cloud permanently and
+  irreversibly overwrites the underlying physical storage blocks (NIST SP 800-88 compliant).
+
+--------------------------------------------------------------------------------
+4. ENCRYPTED DATA & CRYPTOGRAPHIC SHREDDING POLICY
+--------------------------------------------------------------------------------
+Policy Statement:
+"For encrypted data, do not rely on key destruction unless MSXI explicitly
+adopts CMEK/CSEK and owns the key-destruction process."
+
+Technical Implementation:
+1. Current Encryption Model: Default Google-Managed Encryption Keys (GMEK) using
+   FIPS 140-2 validated AES-256 encryption at rest.
+2. Why Key Destruction is NOT Relied Upon:
+   Under GMEK, Google manages the root keys. MSXI does not hold custody of the
+   individual key material; therefore, "crypto-shredding" via key destruction is
+   not technically feasible or approved under GMEK.
+3. Enforced Disposal Mechanism:
+   Data disposal is achieved through verified physical/logical storage erasure:
+   - GCS: Automated Object Lifecycle hard-deletion + soft-delete expiration.
+   - Cloud SQL: Transactional row DELETE and vacuum page zeroization.
+   - Qdrant: Vector embedding point purge from index memory and persistent volume.
+4. Future CMEK Exception:
+   If MSXI introduces Customer-Managed Encryption Keys (CMEK) via Cloud KMS, a
+   formal Key Destruction Procedure will be authored under MSXI CISO governance.
+
+--------------------------------------------------------------------------------
+5. BUCKET LOCK (WORM IMMUTABILITY) POLICY & RATIONALE
+--------------------------------------------------------------------------------
+Policy Statement:
+"Use Bucket Lock only where immutability is explicitly required and approved
+because locking is irreversible."
+
+Compliance Status:
+• Evidence and Quarantine buckets are intentionally UNLOCKED.
+• Justification: In Google Cloud Storage, locking a retention policy is a permanent
+  legal WORM lock that cannot be shortened or unlocked by ANY user, including the
+  GCP Project Owner, Organization Administrator, or Google Cloud Support.
+• Normal appraisal evidence does not require legal WORM lock; GCS Object Lifecycle
+  Management safely enforces automated 365-day and 30-day disposal without the
+  catastrophic operational risk of irreversible administrative lockout.
+• Bucket Lock is reserved exclusively for certified audit reports (DC-09) if
+  mandated in writing by the MSXI Compliance Officer.
+
+--------------------------------------------------------------------------------
+6. EVIDENCE REPOSITORY & AUDIT PROOF ARTIFACTS
+--------------------------------------------------------------------------------
+The technical evidence supporting this report is archived at:
+1. Matrix CSV         : CIS3Files/CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv
+2. Policy Text Report : CIS3Files/CIS_3_4_DATA_DISPOSAL_POLICY_REPORT.txt
+3. Cloud Storage Live : gs://newaiproject-510015-appraiso-evidence-dev/cis-evidence/
+4. Terraform Code     : infra/storage.tf (soft_delete_policy + lifecycle_rule)
+================================================================================

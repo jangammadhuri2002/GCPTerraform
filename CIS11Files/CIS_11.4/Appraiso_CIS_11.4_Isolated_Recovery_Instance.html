@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 11.4 - Isolated Instance of Recovery Data (SOP)</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; margin: 0; padding: 32px; background: #f8fafc; }
+  .container { max-width: 1250px; margin: 0 auto; background: #ffffff; padding: 36px 42px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #475569; text-transform: uppercase; }
+  h1 { color: #0f2a4a; margin: 6px 0 4px 0; font-size: 26px; }
+  .subtitle { color: #475569; font-style: italic; margin-bottom: 22px; }
+  h2 { color: #0f2a4a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 28px; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px 0; font-size: 13px; }
+  th { background: #0f2a4a; color: #ffffff; text-align: left; padding: 9px 10px; }
+  td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge-pass { display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  .badge-pause { display: inline-block; background: #fef3c7; color: #92400e; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  ul { line-height: 1.65; }
+  @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">Appraiso AI Vehicle Audit Platform — Security Governance</div>
+  <h1>CIS 11.4: Isolated Instance of Recovery Data (SOP)</h1>
+  <div class="subtitle">CIS Critical Security Controls v8 / v8.1 — Safeguard 11.4 (Implementation Group 1)</div>
+
+  <table>
+    <tr><th style="width:28%;">Document Attribute</th><th>Value</th></tr>
+    <tr><td><strong>Document ID &amp; Version</strong></td><td><code>POL-SEC-CIS-11.4</code> (v1.0.0)</td></tr>
+    <tr><td><strong>Target Scope</strong></td><td>All Workload Projects (DEV <code>newaiproject-510015</code>, NPD, QA, PROD)</td></tr>
+    <tr><td><strong>Dual-Layer Isolation</strong></td><td>GCS Object Retention Lock (WORM) + Isolated Access Profile (Zero Runtime Access)</td></tr>
+    <tr><td><strong>Special Architecture Note</strong></td><td><span class="badge-pause">QDRANT PAUSED / IN MIGRATION</span> (Legacy VM excluded; migrating to managed vector service)</td></tr>
+    <tr><td><strong>Approval Status</strong></td><td><span class="badge-pass">APPROVED &amp; ACTIVE (CYCLE 1 BASELINE)</span></td></tr>
+  </table>
+
+  <h2>1. Dual-Layer Isolation Architecture Standards</h2>
+  <table>
+    <tr><th>Isolation Layer</th><th>Mechanism</th><th>Security Guarantee</th></tr>
+    <tr><td><strong>Layer 1: Storage Vault</strong></td><td>Dedicated Recovery Vault Bucket (Dual/Multi-Region)</td><td>Geographical and logical separation from live workload compute.</td></tr>
+    <tr><td><strong>Layer 2: WORM Lock</strong></td><td>GCS Object Retention Lock (WORM)</td><td>Physical immutability. Undeletable by ANY project administrator.</td></tr>
+    <tr><td><strong>Layer 3: Access Profile</strong></td><td>Isolated IAM Role Assignment</td><td>Runtime SA (<code>appraiso-backend</code>) has ZERO permissions on the vault.</td></tr>
+  </table>
+
+  <h2>2. Complete Isolated Recovery Instance Matrix</h2>
+  <table>
+    <tr><th>ID</th><th>Asset Name</th><th>Live Location</th><th>Isolated Destination</th><th>Method</th><th>Access Isolation</th><th>WORM Control</th><th>Status</th></tr>
+    <tr><td><strong>ISO-SQL-01</strong></td><td>Cloud SQL Database Automated Dumps</td><td>projects/${PROJECT_ID}/instances/appraiso-sql-${ENV}</td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}/sql-dumps/</td><td>Cloud SQL Export to Isolated GCS Vault</td><td>Runtime SA ZERO IAM access; isolated SecOps credentials only</td><td>GCS Object Retention Lock (90-365 Days WORM) + Soft Delete</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-GCS-01</strong></td><td>Signed Audit PDF Reports &amp; Signatures</td><td>gs://${PROJECT_ID}-appraiso-audit-reports-${ENV} / audit_signed_bucket*</td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}/audit-reports/</td><td>Cross-Bucket / Dual-Region Storage Sync</td><td>Runtime SA ZERO IAM access; restricted to SecOps / DR Lead</td><td>GCS Object Retention Lock (6 Years / 2190 Days WORM)</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-GCS-02</strong></td><td>Vehicle Photo &amp; Video Evidence (Critical)</td><td>gs://${PROJECT_ID}-appraiso-evidence-${ENV}</td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}/evidence-archive/</td><td>Cross-Bucket Storage Replication</td><td>Runtime SA restricted to live bucket; ZERO access to vault</td><td>Object Versioning + 90-Day Retention Policy + 7d Soft Delete</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-SEC-01</strong></td><td>Appraiso Runtime Secrets &amp; API Keys</td><td>projects/${PROJECT_ID}/secrets/appraiso-*</td><td>Secret Manager Multi-Region Automated Vault</td><td>Automatic Multi-Region Geo-Replication + Versioning</td><td>Version destroy capability blocked for runtime identities</td><td>Immutable Version History (Prior versions undeletable by SA)</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-IAC-01</strong></td><td>Terraform Remote State Files</td><td>gs://${PROJECT_ID}-tfstate</td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}/tfstate-archive/</td><td>GCS Object Versioning + Secondary Vault Sync</td><td>Restricted to CI/CD deployer SA; human write access blocked</td><td>Object Versioning (10 versions) + 7-Day Soft Delete</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-DOC-01</strong></td><td>OEM Program Guided Reference Docs</td><td>appraiso_*_reference_documents / daf_documents*</td><td>gs://${PROJECT_ID}-appraiso-recovery-vault-${ENV}/reference-docs/</td><td>Cross-Bucket Isolated Archive</td><td>Zero public write; runtime SA delete denied</td><td>Object Versioning + 7-Day Soft Delete</td><td><strong>PASS</strong></td></tr>
+<tr><td><strong>ISO-VEC-01</strong></td><td>Qdrant Vector DB on GCE VM</td><td>qdrant-${ENV}-vm:6333</td><td>PAUSED / EXCLUDED (Migrating to Managed Vector Service)</td><td>EXCLUDED FROM CIS 11.4</td><td>Architecture transition in progress; legacy VM snapshots paused</td><td>Legacy VM snapshots paused; managed vector service in evaluation</td><td><strong>EXCLUDED (IN MIGRATION)</strong></td></tr>
+  </table>
+
+  <h2>3. Annual Executive Approval Record</h2>
+  <table>
+    <tr><th>Cycle</th><th>Review Date</th><th>Reviewed By</th><th>Approved By</th><th>Status</th></tr>
+    <tr><td>Cycle 1 (Initial)</td><td>November 13, 2026</td><td>Cloud Security Engineering Lead</td><td>Head of Information Security &amp; Compliance</td><td><span class="badge-pass">COMPLIANT &amp; RATIFIED</span></td></tr>
+  </table>
+</div>
+</body>
+</html>

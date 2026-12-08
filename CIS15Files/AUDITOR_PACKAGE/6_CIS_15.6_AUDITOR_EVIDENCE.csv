@@ -1,0 +1,7 @@
+﻿"Control_ID","Requirement","Target_File","Audit_Status","Auditor_Details"
+"CIS-15.6-POL-1","Service Provider Monitoring Policy Established","CIS_15.6/APPRAISO_SERVICE_PROVIDER_MONITORING_POLICY.md","COMPLIANT","Found formal policy POL-SEC-CIS-15.6 mandating 4 monitoring tracks (SLA, advisories, incidents, quarterly reviews)."
+"CIS-15.6-LOG-2","Continuous Monitoring & SLA Log Maintained","CIS_15.6/CIS_15_6_PROVIDER_MONITORING_AND_SLA_LOG.csv","COMPLIANT","Log tracks status dashboards, uptime SLAs (99.95%+), alert channels, and compliance status across all 15 vendors (15 verified services)."
+"CIS-15.6-SLA-3","Uptime SLA Targets Met Across All Providers","CIS_15.6/CIS_15_6_PROVIDER_MONITORING_AND_SLA_LOG.csv","COMPLIANT","Measured availability exceeds contractual thresholds (99.97% to 99.995%) across all cloud and identity systems."
+"CIS-15.6-ADV-4","Security Advisory & CVE Ingestion Active","CIS_15.6/CIS_15_6_PROVIDER_MONITORING_AND_SLA_LOG.csv","COMPLIANT","Automated ingestion of Google bulletins, Microsoft MSRC, and GitHub Dependabot security advisories."
+"CIS-15.6-SYN-5","Private Workload Synthetics Monitored","CIS_15.6/CIS_15_6_PROVIDER_MONITORING_AND_SLA_LOG.csv","COMPLIANT","Google Cloud Monitoring synthetic probes monitor Qdrant port 6333 within private VPC."
+"CIS-15.6-REV-6","Annual Monitoring Review Sign-Off Completed","CIS_15.6/ANNUAL_MONITORING_REVIEW_RECORD.md","COMPLIANT","Monitoring review signed off for 2026-2027 cycle; next review scheduled Nov 2027."

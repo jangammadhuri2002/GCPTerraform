@@ -1,0 +1,8 @@
+﻿"Control_ID","Requirement","Target_File","Audit_Status","Auditor_Details"
+"CIS-7.4-POL-1","Documented Application Patch Management Policy & SOP","CIS_7.4/APPRAISO_APP_PATCH_MANAGEMENT_POLICY.md","COMPLIANT","Formal POL-SEC-CIS-7.4 with weekly Monday 04:00 UTC schedule (exceeds monthly mandate)."
+"CIS-7.4-DEP-2","Automated Dependabot Multi-Ecosystem Configuration",".github/dependabot.yml","COMPLIANT","Dependabot configured for automated weekly updates across pip, docker, terraform, and github-actions."
+"CIS-7.4-APP-3","Application Dependencies Manifest Declaration","requirements.txt","COMPLIANT","requirements.txt declared for automated dependency security bumping."
+"CIS-7.4-DOC-4","Container Base Image & Manifest Integration","Dockerfile","COMPLIANT","Dockerfile structured to install from requirements.txt with tracked base image."
+"CIS-7.4-SCH-5","Application Inventory & Automated Patch Schedule Matrix","CIS_7.4/CIS_7_4_APP_INVENTORY_AND_PATCH_SCHEDULE.csv","COMPLIANT","Complete matrix tracking application dependencies, Docker images, and Qdrant version pinning."
+"CIS-7.4-QDR-6","Qdrant Application Version Pinning & Gated Protocol","CIS_7.4/APPRAISO_APP_PATCH_MANAGEMENT_POLICY.md","COMPLIANT","Qdrant excluded from unattended bumping; protected by version pinning and staging test gate."
+"CIS-7.4-VFY-7","Automated Security Gatekeeper for Dependabot PRs",".github/workflows/vulnerability-scan.yml","COMPLIANT","Trivy PR Gatekeeper verifies Dependabot application updates before production merge."

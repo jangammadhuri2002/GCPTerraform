@@ -1,0 +1,8 @@
+account_id,source_platform,person_full_name,email,department,account_status,created_date,last_sign_in,is_privileged,custom_claims_or_role,quarterly_review_status
+IDP-001,Google Cloud Identity,DevOps Lead,devops.lead@appraiso.com,DevOps & Infrastructure,Active,2024-01-10,2026-11-03T09:00:00Z,True,Standard User,Verified
+IDP-002,Google Cloud Identity,Cloud Admin,cloud.admin@appraiso.com,Cloud Operations,Active,2024-02-01,2026-11-01T14:30:00Z,True,Standard User,Verified
+IDP-003,Google Cloud Identity,Former Contractor,contractor.former@appraiso.com,Data Engineering,Suspended / Disabled,2024-03-01,2026-05-10T12:00:00Z,False,Standard User,Verified
+IDP-004,Google Cloud Identity,Dormant User,dormant.user@appraiso.com,Quality Assurance,Active,2024-01-15,2026-08-01T10:00:00Z,False,Standard User,Verified
+IDP-005,Cloud Identity Platform / Firebase,Sarah Jenkins,sarah.jenkins@appraiso.com,Application Portal & Operations,Active,2024-01-20,2026-11-02T16:00:00Z,True,"{""role"": ""admin"", ""tier"": 3}",Verified
+IDP-006,Cloud Identity Platform / Firebase,Kavita Rao,kavita.rao@appraiso.com,Application Portal & Operations,Active,2024-04-15,2026-11-04T08:30:00Z,True,"{""role"": ""support_agent""}",Verified
+IDP-007,Cloud Identity Platform / Firebase,Terminated Support,terminated.support@appraiso.com,Application Portal & Operations,Suspended / Disabled,2024-02-10,2026-06-15T12:00:00Z,True,"{""role"": ""support_agent""}",Verified

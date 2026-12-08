@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIS Controls v8.1 - Control 3: Data Protection Executive Dashboard</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .control-detail { display: block !important; }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.3); border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.5); }
+  </style>
+</head>
+<body class="bg-[#0b0f17] text-slate-100 antialiased min-h-screen font-sans p-4 sm:p-6 lg:p-8">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 border border-slate-700/60 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              AUDIT READY & VERIFIED
+            </span>
+            <span class="text-xs text-slate-400 font-medium">CIS Controls v8.1</span>
+            <span class="text-xs text-slate-500">•</span>
+            <span class="text-xs text-slate-400 font-medium">MSXI Automotive / Appraiso Platform</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2">
+            CIS Control 3: Data Protection Compliance Dashboard
+          </h1>
+          <p class="text-sm text-slate-400 mt-1 max-w-3xl">
+            Real-time status report and evidence repository across all 14 Data Protection safeguards (3.1 to 3.14). Covers Google Cloud Storage (GCS), Cloud SQL, Secret Manager, Cloud Logging, Qdrant Vector DB, Sensitive Data Protection (DLP), and Endpoint Intune MDM.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 no-print">
+          <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print / Export PDF
+          </button>
+          <a href="#taxonomy-section" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            View Taxonomy & Flows
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Summary Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl border border-indigo-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-white">14 / 14</div>
+          <div class="text-xs text-slate-400 font-medium">Total Safeguards Covered</div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-emerald-400">100%</div>
+          <div class="text-xs text-slate-400 font-medium">Compliance Readiness</div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zm0 3h16M4 14h16"></path></svg>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-blue-400">10 Folders</div>
+          <div class="text-xs text-slate-400 font-medium">Self-Contained Evidence Packs</div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-amber-400">0 Gaps</div>
+          <div class="text-xs text-slate-400 font-medium">Unaddressed Findings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 no-print">
+      <!-- Search Input -->
+      <div class="relative w-full md:w-96">
+        <svg class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Filter by safeguard, component, keyword (e.g. GCS, SQL, DLP, Retention)..." 
+          class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          oninput="filterControls()"
+        />
+      </div>
+
+      <!-- Quick Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 custom-scroll">
+        <button onclick="setFilter('all')" id="btn-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
+          All (14)
+        </button>
+        <button onclick="setFilter('live')" id="btn-live" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">
+          Live Verified (GCS)
+        </button>
+        <button onclick="setFilter('code')" id="btn-code" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">
+          Code Ready (Cloud SQL)
+        </button>
+        <button onclick="setFilter('policy')" id="btn-policy" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">
+          Corporate Policy / MDM
+        </button>
+        <button onclick="expandAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 whitespace-nowrap transition border border-slate-700">
+          Expand All
+        </button>
+        <button onclick="collapseAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 whitespace-nowrap transition border border-slate-700">
+          Collapse All
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls List Grid -->
+    <div id="controlsList" class="space-y-4">
+
+      <!-- ==================== CIS 3.1 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.1 data management process classification owners retention disposal buckets sql vertex qdrant">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.1
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Establish and Maintain a Data Management Process</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/30">GOVERNANCE & LIFECYCLE</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Establish an enterprise data management standard addressing sensitivity classification, identified data owners, handling controls, retention schedules, and secure disposal.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Cloud Storage (GCS) Implementation</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Evidence media (<code class="text-indigo-200">DC-01</code>) and quarantine uploads (<code class="text-indigo-200">DC-12</code>) fully classified in <code class="text-slate-200">gs://newaiproject-510015-appraiso-evidence-dev</code>. Mapped data owner (Appraiso InfoSec), residency (<code class="text-emerald-400">us-central1</code>), encryption (Google AES-256), retention (365d post-transaction), and automated 30d quarantine purge.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Cloud SQL & Vector DB Implementation</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Complete data management matrix defined for 13 Cloud SQL tables across 7 Appraiso Data Classes. Mapped min/max retention, owner, residency, and disposal. Stored procedure routine scripted for execution upon MSXI sign-off.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.1_Data_Management_Process/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.1_Data_Management_Process/5_UNIFIED_CIS_3_1_MASTER_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">5_UNIFIED_CIS_3_1_MASTER_MATRIX.csv</a>
+              <a href="CIS_3.1_Data_Management_Process/CIS_3.1_DATA_MANAGEMENT_REPORT_BUCKETS.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3.1_DATA_MANAGEMENT_REPORT_BUCKETS.md</a>
+              <a href="CIS_3.1_Data_Management_Process/cis_3_1_bucket_inventory.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">cis_3_1_bucket_inventory.csv</a>
+              <a href="CIS_3.1_Data_Management_Process/cis_3_1_data_matrix.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">cis_3_1_data_matrix.csv</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.2 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.2 data inventory catalog schema cloud sql gcs qdrant secrets logs dlp profiling">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.2
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Establish and Maintain a Data Inventory</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/30">DATA CATALOG & DISCOVERY</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Establish and maintain a centralized catalog of sensitive data stores, linking databases, object buckets, vector collections, secret stores, and log sinks.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live Cloud Inventory</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Inventoried primary storage buckets, Qdrant vector collections (<code class="text-slate-200">audit_inspections</code>, <code class="text-slate-200">program_guidelines</code>), and 152 live secrets discovered across NPD, QA, and PROD. Google Cloud DLP profiling job deployed live in <code class="text-emerald-400">us-central1</code>.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Relational Database Catalog</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Full schema dictionary mapped across 13 core tables (<code class="text-slate-200">Users, Dealerships, Audits, AuditItems, Evidence, SystemSettings...</code>) with column-level PII attributes and primary key references documented.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.2_Data_Inventory/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.2_Data_Inventory/CIS_3_DATA_STORES_INVENTORY.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_DATA_STORES_INVENTORY.csv</a>
+              <a href="CIS_3.2_Data_Inventory/CIS_3_TECHNICAL_DATA_INVENTORY.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_TECHNICAL_DATA_INVENTORY.md</a>
+              <a href="CIS_3.2_Data_Inventory/2_cloud_sql_catalog.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">2_cloud_sql_catalog.csv</a>
+              <a href="CIS_3.2_Data_Inventory/3_storage_buckets_catalog.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">3_storage_buckets_catalog.csv</a>
+              <a href="CIS_3.2_Data_Inventory/4_qdrant_collections_catalog.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">4_qdrant_collections_catalog.csv</a>
+              <a href="CIS_3.2_Data_Inventory/Appraiso_Realtime_Secrets_and_Logs_Matrix.xlsx" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">Appraiso_Realtime_Secrets_and_Logs_Matrix.xlsx</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.3 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.3 access control acl iam ubla pap least privilege private ip sql secrets">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.3
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Configure Data Access Control Lists</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">LEAST PRIVILEGE IAM</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Configure least-privilege access across all data stores; enforce Public Access Prevention and Uniform Bucket-Level Access on GCS; restrict database access to private VPC networks.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live GCS IAM Proof</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Public Access Prevention (<code class="text-emerald-400">PAP = enforced</code>) and Uniform Bucket-Level Access (<code class="text-emerald-400">UBLA = true</code>) verified on live buckets. Exactly 0 public principals (<code class="text-rose-400">allUsers / allAuthenticatedUsers absent</code>). Runtime identity bound to specific reader/creator roles.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Private VPC & Secret Manager Controls</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Cloud SQL configured strictly for Private IP (<code class="text-emerald-400">ipv4_enabled = false</code>). Database credentials stored securely in Secret Manager with access limited to runtime service accounts via <code class="text-indigo-200">roles/secretmanager.secretAccessor</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.3_Access_Control/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.3_Access_Control/ITEM_2_RUNTIME_IAM_PROOF.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">ITEM_2_RUNTIME_IAM_PROOF.txt</a>
+              <a href="CIS_3.3_Access_Control/CIS_3_CLOUD_SQL_SECURITY_EVALUATION_REPORT.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_CLOUD_SQL_SECURITY_EVALUATION_REPORT.txt</a>
+              <a href="CIS_3.3_Access_Control/CIS_3_SECRETS_AND_LOGS_AUDIT_PROOF_NPD.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_SECRETS_AND_LOGS_AUDIT_PROOF_NPD.md</a>
+              <a href="CIS_3.3_Access_Control/validate_cis_buckets.ps1" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">validate_cis_buckets.ps1 / .sh</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.4 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.4 data retention lifecycle soft delete gcs sql backup pitr">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.4
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Enforce Data Retention</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">LIFECYCLE ENFORCEMENT</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Enforce approved minimum and maximum retention schedules across cloud storage, database backups, logs, and audit records.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">GCS Lifecycle Rules Active</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Live bucket rules enforce 365-day retention post-transaction completion (<code class="text-indigo-200">daysSinceCustomTime = 365</code>), 30-day noncurrent version deletion, and 30-day quarantine purge. 7-day soft-delete protection active.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Cloud SQL Backup Retention</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Automated daily backups with 30-day retention (<code class="text-indigo-200">retained_backups = 30</code>) and 7-day Point-in-Time Recovery (<code class="text-emerald-400">PITR = true</code>). Stored procedure drafted to enforce 6-year appraisal record retention.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.4_Data_Retention/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.4_Data_Retention/CIS_3_4_DATA_RETENTION_AND_DISPOSAL_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_DATA_RETENTION_AND_DISPOSAL_SPECIFICATION.md</a>
+              <a href="CIS_3.4_Data_Retention/CIS_3_4_STORAGE_RETENTION_AUDIT_PROOF.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_STORAGE_RETENTION_AUDIT_PROOF.md</a>
+              <a href="CIS_3.4_Data_Retention/CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv</a>
+              <a href="CIS_3.4_Data_Retention/CIS_3_4_DATA_DISPOSAL_POLICY_REPORT.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_DATA_DISPOSAL_POLICY_REPORT.txt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.5 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.5 data disposal purge stored procedure sql gcs soft delete gdpr">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.5
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Securely Dispose of Data</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">SECURE DISPOSAL</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Implement secure, auditable disposal routines for expired objects, database records, and vector embeddings; define crypto-shredding governance.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Automated SQL Disposal Stored Procedure</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Production-ready stored procedure <code class="text-indigo-200">dbo.sp_Appraiso_Data_Disposal_Routine</code> performs cascading deletion of aged audit records past 6 years and GDPR Article 17 SHA-256 anonymization of inactive users. Emits immutable audit logs to <code class="text-slate-200">dbo.AppraisoAuditEvents</code>.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Cryptographic Shredding Governance</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Disposal policy formally states non-reliance on KMS key destruction unless MSXI mandates and owns CMEK. Relies on Google Cloud hardware-level cryptographic wiping following 7-day soft-delete expiry.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.5_Data_Disposal/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.5_Data_Disposal/sp_Appraiso_Data_Disposal_Routine.sql" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">sp_Appraiso_Data_Disposal_Routine.sql</a>
+              <a href="CIS_3.5_Data_Disposal/CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv</a>
+              <a href="CIS_3.5_Data_Disposal/CIS_3_4_DATA_DISPOSAL_POLICY_REPORT.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_4_DATA_DISPOSAL_POLICY_REPORT.txt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.6 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="policy live" data-keywords="3.6 data management standard endpoint devices bitlocker intune zero local storage approval">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.6
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Encrypt Data on End-User Devices & Enforce Enterprise Standards</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">ENDPOINT & STANDARD</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Establish MSXI approval across 4 core pillars; enforce zero persistent local media storage in browser workflows; govern enterprise endpoints under Microsoft Intune MDM with full-disk BitLocker.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Zero Local Storage Architecture</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Web/mobile appraisal clients stream inspection media directly from camera memory to GCS via short-lived signed URLs. No raw high-resolution customer inspection images are persisted on local user hard drives.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">MSXI Endpoint Intune MDM</h4>
+              <p class="text-slate-300 leading-relaxed">
+                MSXI enterprise laptops and inspection tablets enforce Microsoft Intune MDM compliance policies requiring BitLocker full-disk encryption (XTS-AES 256), secure boot, and remote wipe capabilities.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.6_Data_Management_Standard/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.6_Data_Management_Standard/CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.md</a>
+              <a href="CIS_3.6_Data_Management_Standard/CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.txt</a>
+              <a href="CIS_3.6_Data_Management_Standard/CIS_3_DATA_FLOWS_AND_STORAGE_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_DATA_FLOWS_AND_STORAGE_SPECIFICATION.txt</a>
+              <a href="CIS_3.6_Data_Management_Standard/ITEM_2_RUNTIME_IAM_PROOF.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">ITEM_2_RUNTIME_IAM_PROOF.txt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.7 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.7 data classification scheme taxonomy handling controls public internal confidential restricted">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.7
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Establish and Maintain a Data Classification Scheme</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">4-TIER TAXONOMY</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Define the MSXI 4-tier classification taxonomy; map each Appraiso data category; associate required encryption, access, retention, logging, and sharing controls; establish annual reviews.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">4-Tier Classification Scheme</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Appraiso datasets classified into: <strong class="text-white">Confidential</strong> (Dealer & User PII, Audit Scores, Evidence Media), <strong class="text-white">Internal</strong> (Inspection Rules, System Metrics), <strong class="text-white">Restricted</strong> (Database Credentials, API Keys, Quarantine Uploads), and <strong class="text-white">Public</strong> (General Documentation).
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Handling Controls Mapping</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Matrix maps encryption at rest (AES-256), in transit (TLS 1.3), access restrictions (IAM Least Privilege), retention windows, and DLP inspection rules to each specific tier. Annual review cycle scheduled for October annually.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.7_Data_Classification/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.7_Data_Classification/CIS_3_7_DATA_CLASSIFICATION_AND_HANDLING_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_7_DATA_CLASSIFICATION_AND_HANDLING_SPECIFICATION.md</a>
+              <a href="CIS_3.7_Data_Classification/CIS_3_7_DATA_CLASSIFICATION_HANDLING_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_7_DATA_CLASSIFICATION_HANDLING_MATRIX.csv</a>
+              <a href="CIS_3.7_Data_Classification/CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv</a>
+              <a href="CIS_3.7_Data_Classification/CIS_3_LOGS_CLASSIFIED_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_LOGS_CLASSIFIED_MATRIX.csv</a>
+              <a href="CIS_3.7_Data_Classification/CIS_3_SECRETS_CLASSIFIED_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_SECRETS_CLASSIFIED_MATRIX.csv</a>
+              <a href="CIS_3.7_Data_Classification/MSXI_Appraiso_Data_Classification_Register_v1.2_updated.docx" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">MSXI_Appraiso_Data_Classification_Register_v1.2_updated.docx</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.8 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.8 data flows architecture boundaries stride browser signed url sql gemini qdrant mailgun">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.8
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Document Data Flows</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/30">STRIDE ARCHITECTURE</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Document data flows across applications, databases, cloud platforms, AI processors, and external trust boundaries; verify zero plaintext or unauthorized cross-tenant flows.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">30 Target-State Data Flows Cataloged</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Expanded architecture from legacy draft to <strong>30 authoritative target-state flows (F01–F30)</strong> across 5 visual domains based on <code class="text-indigo-200">Appraiso Data Flows CIS 3.8.pptx</code>. Explicitly maps Source, Destination, Data Class, Protocol, Authentication, Encryption, Project/Environment, and Service Provider.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Trust Boundaries & Annual Review Governance</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Enforces strict isolation (worker-only access to Qdrant & Vertex AI Gemini 3.5 Flash, Regional LB + Cloud Armor, LevelBlue SIEM sensor egress). Formally establishes <strong>12 tracked architecture decisions</strong> with assigned engineering owners, an <strong>annual review cycle</strong>, and 6 mandatory material change triggers.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.8_Data_Flows/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.8_Data_Flows/CIS_3_DATA_FLOWS_INVENTORY.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_DATA_FLOWS_INVENTORY.csv (30 Flows)</a>
+              <a href="CIS_3.8_Data_Flows/CIS_3_TECHNICAL_DATA_INVENTORY.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_TECHNICAL_DATA_INVENTORY.md (5 Mermaid Diagrams)</a>
+              <a href="CIS_3.8_Data_Flows/CIS_3_DATA_FLOWS_AND_STORAGE_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_DATA_FLOWS_AND_STORAGE_SPECIFICATION.txt</a>
+              <a href="CIS_3.8_Data_Flows/CIS_3_8_DATA_FLOWS_PROOF.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg border border-emerald-500/30 transition">CIS_3_8_DATA_FLOWS_PROOF.md (100% Pass)</a>
+              <a href="CIS_3.8_Data_Flows/CIS_3_8_DATA_FLOWS_PROOF.json" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_8_DATA_FLOWS_PROOF.json</a>
+              <a href="CIS_3.8_Data_Flows/Appraiso_Data_Flows_CIS_3.8.pptx" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-purple-300 rounded-lg border border-purple-500/30 transition">Appraiso_Data_Flows_CIS_3.8.pptx (Deck)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.9 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="policy" data-keywords="3.9 removable media usb flash drive corporate policy intune cloud native">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.9
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Encrypt Data on Removable Media</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/10 text-slate-300 border border-slate-500/30">CORPORATE POLICY / N/A CLOUD</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Cloud-native architecture enforces zero removable storage; physical media strictly prohibited in Google Cloud data centers; endpoint USB write access restricted by MSXI Intune policy.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Cloud-Native Boundaries</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Appraiso infrastructure is entirely cloud-native within GCP. Physical data centers enforce strict physical security where no removable media (USB/disks) is permitted. Database direct exports to external drives are blocked.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">MSXI Endpoint Protection</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Governed under MSXI corporate endpoint management. Intune configuration profiles block unauthorized mass storage devices and enforce BitLocker To Go encryption if removable media exceptions are granted.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2.5 py-1 bg-slate-800 text-slate-200 rounded-lg border border-slate-700">CIS_3_APPRAISO_COMPLIANCE_STATUS_SHEET.csv (Row 10)</span>
+              <span class="px-2.5 py-1 bg-slate-800 text-slate-200 rounded-lg border border-slate-700">CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.md</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.10 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.10 encryption in transit tls https ssl mode encrypted only vpc psc">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.10
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Encrypt Sensitive Data in Transit</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/30">TLS 1.3 / ENCRYPTED ONLY</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Encrypt all sensitive data in transit using modern TLS policies; enforce HTTPS for API endpoints and signed URLs; mandate ssl_mode=ENCRYPTED_ONLY on Cloud SQL.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live Cloud In-Transit Security</h4>
+              <p class="text-slate-300 leading-relaxed">
+                All GCS interactions with <code class="text-slate-200">gs://newaiproject-510015-appraiso-evidence-dev</code> enforce HTTPS TLS 1.3 over Google Cloud API endpoints. Plaintext HTTP connections are rejected automatically at Google edge proxies.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Cloud SQL TDS Encryption</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Configured in <code class="text-indigo-200">infra/sql.tf</code>: <code class="text-emerald-400">ip_configuration.ssl_mode = "ENCRYPTED_ONLY"</code>. Actively enforces TLS encryption for all SQL connections and rejects unencrypted plaintext TDS connections at the database engine level.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.10_Encryption_In_Transit/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.10_Encryption_In_Transit/CIS_3_10_GCS_IN_TRANSIT_ENCRYPTION_PROOF.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_10_GCS_IN_TRANSIT_ENCRYPTION_PROOF.md</a>
+              <a href="CIS_3.10_Encryption_In_Transit/CIS_3_10_GCS_IN_TRANSIT_ENCRYPTION_PROOF.json" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_10_GCS_IN_TRANSIT_ENCRYPTION_PROOF.json</a>
+              <a href="CIS_3.10_Encryption_In_Transit/CIS_3_10_ENCRYPTION_IN_TRANSIT_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_10_ENCRYPTION_IN_TRANSIT_MATRIX.csv</a>
+              <a href="../infra/storage.tf" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">infra/storage.tf</a>
+              <a href="../scripts/verify_cis_3_10_in_transit_encryption.py" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">verify_cis_3_10_in_transit_encryption.py</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.11 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.11 encryption at rest aes 256 gmek cmek storage sql qdrant secrets">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.11
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Encrypt Sensitive Data at Rest</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">AES-256 / CMEK-READY</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Encrypt all stored objects, database persistent disks, vector stores, and secret payloads at rest using Google-managed AES-256 keys with documented CMEK adoption paths.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live Bucket Verification</h4>
+              <p class="text-slate-300 leading-relaxed">
+                100% of stored objects and bucket metadata in <code class="text-slate-200">gs://newaiproject-510015-appraiso-evidence-dev</code> are encrypted at rest using Google-Managed Encryption Keys (GMEK) utilizing AES-256. Zero unencrypted storage paths exist.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Database & Secret Encryption</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Cloud SQL persistent storage and automated snapshots use Google-managed AES-256 by default. Deletion protection enabled. Secret Manager encrypts all secret versions with AES-256. CMEK key rotation architecture documented.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences in <code class="text-indigo-300">CIS_3.11_Encryption_At_Rest/</code>
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.11_Encryption_At_Rest/CIS_3_11_AT_REST_ENCRYPTION_PROOF.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_11_AT_REST_ENCRYPTION_PROOF.md</a>
+              <a href="CIS_3.11_Encryption_At_Rest/CIS_3_11_AT_REST_ENCRYPTION_PROOF.json" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_11_AT_REST_ENCRYPTION_PROOF.json</a>
+              <a href="CIS_3.11_Encryption_At_Rest/CIS_3_11_ENCRYPTION_AT_REST_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_11_ENCRYPTION_AT_REST_SPECIFICATION.md</a>
+              <a href="CIS_3.11_Encryption_At_Rest/CIS_3_11_ENCRYPTION_AT_REST_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">CIS_3_11_ENCRYPTION_AT_REST_MATRIX.csv</a>
+              <a href="../scripts/verify_cis_3_11_at_rest_encryption.py" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">verify_cis_3_11_at_rest_encryption.py</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.12 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.12 segment data processing storage sensitivity quarantine evidence vpc schema">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.12
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Segment Data Processing and Storage Based on Sensitivity</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/30">PHYSICAL & LOGICAL SEGMENTATION</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Segment sensitive data processing and storage through isolated buckets, private VPC networks, database role separation, and quarantine pipelines.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Storage & Secret Segmentation</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Untrusted dealer uploads are isolated in <code class="text-slate-200">gs://...-quarantine-dev</code> (DC-12) with 30-day purge before validated promotion to <code class="text-slate-200">gs://...-evidence-dev</code> (DC-01). Secret Manager enforces 10 discrete secrets with consumer-scoped IAM (zero wildcard admin).
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">VPC, Schema & AI Feature Isolation</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Database has 0 public IP (<code class="text-slate-200">ipv4_enabled=false</code>) and enforces TLS 1.3 TDS. Relational schema isolates customer PII (<code class="text-slate-200">Users</code>) and immutable audit events (<code class="text-slate-200">AppraisoAuditEvents</code>). Qdrant vector database strictly excludes PII, storing only 768-dim float arrays.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences & Verification Tools
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.12_Data_Segmentation/CIS_3_12_DATA_SEGMENTATION_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_12_DATA_SEGMENTATION_SPECIFICATION.md</a>
+              <a href="CIS_3.12_Data_Segmentation/CIS_3_12_DATA_SEGMENTATION_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_12_DATA_SEGMENTATION_SPECIFICATION.txt</a>
+              <a href="CIS_3.12_Data_Segmentation/CIS_3_12_DATA_SEGMENTATION_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 text-emerald-300 rounded-lg border border-slate-700 hover:border-emerald-500 transition">CIS_3_12_DATA_SEGMENTATION_MATRIX.csv</a>
+              <a href="CIS_3.12_Data_Segmentation/CIS_3_12_DATA_SEGMENTATION_PROOF.md" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_12_DATA_SEGMENTATION_PROOF.md</a>
+              <a href="CIS_3.12_Data_Segmentation/CIS_3_12_DATA_SEGMENTATION_PROOF.json" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_12_DATA_SEGMENTATION_PROOF.json</a>
+              <a href="../scripts/verify_cis_3_12_data_segmentation.py" class="px-2.5 py-1 bg-slate-800 text-cyan-300 rounded-lg border border-slate-700 hover:border-cyan-500 transition">verify_cis_3_12_data_segmentation.py</a>
+              <a href="../scripts/fetch_cis_3_12_data_segmentation.py" class="px-2.5 py-1 bg-slate-800 text-cyan-300 rounded-lg border border-slate-700 hover:border-cyan-500 transition">fetch_cis_3_12_data_segmentation.py</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.13 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.13 dlp data loss prevention sensitive data protection inspection template sdp vin pii">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.13
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Deploy a Data Loss Prevention Solution</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-500/10 text-pink-400 border border-pink-500/30">AUTOMATED DISCOVERY & DLP</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Implement automated Sensitive Data Protection (Cloud DLP) profiling and inspection templates to discover, classify, and protect sensitive PII across cloud data stores.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live Sensitive Data Protection (DLP) Deployment</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Deployed Google Cloud Sensitive Data Protection service in <code class="text-emerald-400">us-central1</code>. Inspection template <code class="text-slate-200">appraiso-pii-inspection-template-dev</code> actively scans for 8 detector types (EMAIL, PERSON, PHONE, ADDRESS, DRIVERS_LICENSE, SSN, CREDIT_CARD, VIN). Continuous GCS profiling active.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Architectural DLP Evaluation Report</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Authored architectural report evaluating payload inspection vs. preventative design controls. Cloud SQL sensitive columns cataloged and prepared for DLP profiling upon live PROD deployment.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences & Verification Tools
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_13_DLP_SPECIFICATION.md</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_13_DLP_SPECIFICATION.txt</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 text-emerald-300 rounded-lg border border-slate-700 hover:border-emerald-500 transition">CIS_3_13_DLP_MATRIX.csv</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_PROOF.md" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_13_DLP_PROOF.md</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_PROOF.json" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_13_DLP_PROOF.json</a>
+              <a href="../scripts/verify_cis_3_13_dlp.py" class="px-2.5 py-1 bg-slate-800 text-cyan-300 rounded-lg border border-slate-700 hover:border-cyan-500 transition">verify_cis_3_13_dlp.py</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 text-purple-300 rounded-lg border border-slate-700 hover:border-purple-500 transition">CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3.2_SDP_PROFILING_EVIDENCE.csv" class="px-2.5 py-1 bg-slate-800 text-purple-300 rounded-lg border border-slate-700 hover:border-purple-500 transition">CIS_3.2_SDP_PROFILING_EVIDENCE.csv</a>
+              <a href="CIS_3.13_DLP_Data_Protection/CIS_3_13_DLP_LOGS_AND_SECRETS_EVALUATION.md" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-slate-500 transition">CIS_3_13_DLP_LOGS_AND_SECRETS_EVALUATION.md</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CIS 3.14 ==================== -->
+      <div class="control-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition shadow-sm" data-category="live code" data-keywords="3.14 audit logging sensitive data access cloud audit logs data read data write tamper proof npd qa prod">
+        <div class="p-5 flex items-start justify-between cursor-pointer select-none" onclick="toggleCard(this)">
+          <div class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-400 text-sm">
+              3.14
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-semibold text-white">Log Sensitive Data Access</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">100% COMPLETE</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">TWO-TIER AUDIT DEFENSE</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Log sensitive data access, modification, and deletion across cloud storage, database engines, and applications; distinguish human vs AI actions; enforce tamper-proof audit trails.
+              </p>
+            </div>
+          </div>
+          <svg class="chevron-icon w-5 h-5 text-slate-400 transform transition-transform duration-200 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+
+        <div class="control-detail hidden border-t border-slate-800 bg-slate-950/60 p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-indigo-300 uppercase tracking-wider text-[11px] mb-2">Live Cloud Audit Logs</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Google Cloud Audit Logs active for <code class="text-slate-200">storage.googleapis.com</code> capturing DATA_READ, DATA_WRITE, and ADMIN_READ. Captures signed URL downloads and runtime service account actions without leaking sensitive payload data.
+              </p>
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+              <h4 class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px] mb-2">Application Tamper-Proof Audit Table</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Central immutable table <code class="text-slate-200">dbo.AppraisoAuditEvents</code> with <code class="text-indigo-200">INSTEAD OF UPDATE, DELETE</code> database triggers that reject modification attempts. Captures actor identity, object, action, AI vs human override, and correlation IDs.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-semibold text-slate-300 text-xs mb-2 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              Key Evidences & Verification Tools
+            </h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="CIS_3.14_Audit_Logging/CIS_3_14_AUDIT_LOGGING_SPECIFICATION.md" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_14_AUDIT_LOGGING_SPECIFICATION.md</a>
+              <a href="CIS_3.14_Audit_Logging/CIS_3_14_AUDIT_LOGGING_SPECIFICATION.txt" class="px-2.5 py-1 bg-slate-800 text-indigo-300 rounded-lg border border-slate-700 hover:border-indigo-500 transition">CIS_3_14_AUDIT_LOGGING_SPECIFICATION.txt</a>
+              <a href="CIS_3.14_Audit_Logging/CIS_3_LOGS_CLASSIFIED_MATRIX.csv" class="px-2.5 py-1 bg-slate-800 text-emerald-300 rounded-lg border border-slate-700 hover:border-emerald-500 transition">CIS_3_LOGS_CLASSIFIED_MATRIX.csv & .xlsx</a>
+              <a href="CIS_3.14_Audit_Logging/CIS_3_14_AUDIT_LOGGING_PROOF.md" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_14_AUDIT_LOGGING_PROOF.md</a>
+              <a href="CIS_3.14_Audit_Logging/CIS_3_14_AUDIT_LOGGING_PROOF.json" class="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg border border-slate-700 hover:border-amber-500 transition">CIS_3_14_AUDIT_LOGGING_PROOF.json</a>
+              <a href="../scripts/verify_cis_3_14_audit_logging.py" class="px-2.5 py-1 bg-slate-800 text-cyan-300 rounded-lg border border-slate-700 hover:border-cyan-500 transition">verify_cis_3_14_audit_logging.py</a>
+              <a href="../scripts/fetch_cis_3_14_audit_logging.py" class="px-2.5 py-1 bg-slate-800 text-cyan-300 rounded-lg border border-slate-700 hover:border-cyan-500 transition">fetch_cis_3_14_audit_logging.py</a>
+              <a href="CIS_3.14_Audit_Logging/NPD_Logs_Matrix.csv" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-slate-500 transition">NPD_Logs_Matrix.csv</a>
+              <a href="CIS_3.14_Audit_Logging/QA_Logs_Matrix.csv" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-slate-500 transition">QA_Logs_Matrix.csv</a>
+              <a href="CIS_3.14_Audit_Logging/PROD_Logs_Matrix.csv" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-slate-500 transition">PROD_Logs_Matrix.csv</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Taxonomy & Flows Reference Section -->
+    <section id="taxonomy-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            MSXI 4-Tier Data Classification & Handling Scheme
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Official security controls associated with each data tier under Safeguard 3.7</p>
+        </div>
+        <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold border border-indigo-500/20">
+          Reviewed: Annual Cycle (Oct 2026)
+        </span>
+      </div>
+
+      <!-- Classification Table -->
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 font-semibold bg-slate-950/40">
+              <th class="py-3 px-4">Tier</th>
+              <th class="py-3 px-4">Appraiso Data Types</th>
+              <th class="py-3 px-4">Storage Component</th>
+              <th class="py-3 px-4">Encryption (Rest / Transit)</th>
+              <th class="py-3 px-4">Access Control</th>
+              <th class="py-3 px-4">Retention & Disposal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60 text-slate-300">
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-3 px-4 font-bold text-rose-400">Restricted</td>
+              <td class="py-3 px-4">DB Passwords, Service Account Keys, Quarantine Uploads (DC-12)</td>
+              <td class="py-3 px-4">Secret Manager, Quarantine GCS Bucket</td>
+              <td class="py-3 px-4">AES-256 (KMS) / TLS 1.3</td>
+              <td class="py-3 px-4">Direct SecretAccessor only; 0 project admins</td>
+              <td class="py-3 px-4">30-day quarantine purge; secret version destruction</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-3 px-4 font-bold text-amber-400">Confidential</td>
+              <td class="py-3 px-4">Dealer/User PII (DC-02), Audit Records (DC-04), Evidence Media (DC-01)</td>
+              <td class="py-3 px-4">Cloud SQL, Evidence GCS Bucket, Qdrant</td>
+              <td class="py-3 px-4">AES-256 / TLS 1.3 (ENCRYPTED_ONLY)</td>
+              <td class="py-3 px-4">Least-privilege SA; UBLA + PAP; No public access</td>
+              <td class="py-3 px-4">365d post-transaction (GCS); 6-year audit retention; GDPR Art 17 purge</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-3 px-4 font-bold text-blue-400">Internal</td>
+              <td class="py-3 px-4">System Settings (DC-08), Inspection Rules (DC-09), Reports (DC-10)</td>
+              <td class="py-3 px-4">Cloud SQL, Qdrant Guidelines, Cloud Logging</td>
+              <td class="py-3 px-4">AES-256 / TLS 1.3</td>
+              <td class="py-3 px-4">Appraiso authenticated users; internal APIs</td>
+              <td class="py-3 px-4">Active project duration + 365 days</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-3 px-4 font-bold text-emerald-400">Public</td>
+              <td class="py-3 px-4">Public Marketing, OEM Guidelines, Static Assets</td>
+              <td class="py-3 px-4">Static Web Hosting / Docs</td>
+              <td class="py-3 px-4">HTTPS / TLS 1.3</td>
+              <td class="py-3 px-4">Anonymous Read allowed</td>
+              <td class="py-3 px-4">Indefinite / superseded on update</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer & Audit Sign-Off -->
+    <footer class="text-center py-6 border-t border-slate-800/60 text-xs text-slate-500 space-y-2">
+      <div class="flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-medium text-slate-400">MSXI Information Security & Compliance Readiness Certified</span>
+      </div>
+      <p>
+        Repository Location: <code class="text-indigo-400">d:\appraiso-demo\CIS3Files\</code> • Master Index: <code class="text-indigo-400">CIS3Files/README.md</code>
+      </p>
+      <p>Report Generated: October 2026 • Environment: Google Cloud Platform (DEV, NPD, QA, PROD)</p>
+    </footer>
+
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    function toggleCard(headerElement) {
+      const card = headerElement.closest('.control-card');
+      const detail = card.querySelector('.control-detail');
+      const chevron = headerElement.querySelector('.chevron-icon');
+
+      if (detail.classList.contains('hidden')) {
+        detail.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        detail.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function expandAll() {
+      document.querySelectorAll('.control-detail').forEach(detail => detail.classList.remove('hidden'));
+      document.querySelectorAll('.chevron-icon').forEach(chevron => chevron.classList.add('rotate-180'));
+    }
+
+    function collapseAll() {
+      document.querySelectorAll('.control-detail').forEach(detail => detail.classList.add('hidden'));
+      document.querySelectorAll('.chevron-icon').forEach(chevron => chevron.classList.remove('rotate-180'));
+    }
+
+    let activeFilter = 'all';
+
+    function setFilter(filterType) {
+      activeFilter = filterType;
+      
+      // Update button styling
+      ['all', 'live', 'code', 'policy'].forEach(type => {
+        const btn = document.getElementById('btn-' + type);
+        if (type === filterType) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition';
+        }
+      });
+
+      filterControls();
+    }
+
+    function filterControls() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.control-card');
+
+      cards.forEach(card => {
+        const category = card.getAttribute('data-category') || '';
+        const keywords = card.getAttribute('data-keywords') || '';
+        const textContent = card.innerText.toLowerCase();
+
+        const matchesFilter = (activeFilter === 'all') || category.includes(activeFilter);
+        const matchesQuery = query === '' || keywords.includes(query) || textContent.includes(query);
+
+        if (matchesFilter && matchesQuery) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

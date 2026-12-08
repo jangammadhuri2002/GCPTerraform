@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso - CIS Safeguard 15.2 Service Provider Management Policy</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 30px; color: #1a202c; background: #f7fafc; }
+  .container { max-width: 1100px; margin: auto; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h1 { color: #0F2A4A; margin-bottom: 4px; }
+  .sub { color: #4a5568; margin-top: 0; margin-bottom: 25px; font-size: 1.1em; }
+  h2 { color: #0F2A4A; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; font-size: 0.88em; }
+  th { background: #0F2A4A; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.82em; }
+  .badge-pass { background: #c6f6d5; color: #22543d; }
+  .alert-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 14px; margin: 15px 0; border-radius: 4px; }
+  .footer { font-size: 0.82em; color: #718096; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Appraiso Master Service Provider Management Policy</h1>
+  <p class="sub">CIS Critical Security Control 15 (Safeguard 15.2, IG2) — Master Compliance Report</p>
+
+  <div class="alert-box">
+    <strong>Auditor Baseline Status:</strong> 100% COMPLIANT across all 8 verified policy, lifecycle mapping, and governance controls.
+  </div>
+
+  <h2>1. Mandatory Lifecycle Pillars Mapping</h2>
+  <table>
+    <tr><th>Pillar ID</th><th>Name</th><th>Requirement</th><th>Owner</th><th>Cadence</th><th>Evidence Artifact</th></tr>
+    <tr>
+      <td><strong>PIL-01</strong></td>
+      <td>Inventory Management</td>
+      <td>Maintain exhaustive inventory of all service providers with 10+ characteristics</td>
+      <td>Appraiso Cloud Security &amp; Platform Eng</td>
+      <td>Continuous update; Annual formal review</td>
+      <td><code>CIS 15.1 Master Inventory &amp; Evidence CSV</code></td>
+    </tr>
+    <tr>
+      <td><strong>PIL-02</strong></td>
+      <td>Provider Classification</td>
+      <td>Classify vendors by data sensitivity, operational dependency, and access level</td>
+      <td>MSXI Data Governance &amp; Appraiso Security</td>
+      <td>Onboarding &amp; Annual review</td>
+      <td><code>CIS 15.3 Classification Matrix</code></td>
+    </tr>
+    <tr>
+      <td><strong>PIL-03</strong></td>
+      <td>Vetting &amp; Due Diligence</td>
+      <td>Assess security posture via SOC 2 Type II, ISO 27001, and SIG questionnaires</td>
+      <td>MSXI InfoSec &amp; Appraiso Security Lead</td>
+      <td>Pre-procurement &amp; Annual re-assessment</td>
+      <td><code>CIS 15.5 Assessment Register &amp; SOC 2 Reviews</code></td>
+    </tr>
+    <tr>
+      <td><strong>PIL-04</strong></td>
+      <td>Security Requirements in Contracts</td>
+      <td>Enforce 24h breach notice, encryption, audit rights, and data protection in contracts</td>
+      <td>MSXI Legal &amp; Appraiso Cloud Architect</td>
+      <td>Contract execution &amp; Annual renewal</td>
+      <td><code>CIS 15.4 Contract Clauses Matrix &amp; DPA Schedule</code></td>
+    </tr>
+    <tr>
+      <td><strong>PIL-05</strong></td>
+      <td>Continuous Monitoring</td>
+      <td>Monitor uptime SLAs (99.95%+), CVE vulnerability alerts, and incident notifications</td>
+      <td>Lead DevOps Engineer &amp; SRE</td>
+      <td>Continuous / Monthly SLA reconciliation</td>
+      <td><code>CIS 15.6 Monitoring Log &amp; Alert Dashboard</code></td>
+    </tr>
+    <tr>
+      <td><strong>PIL-06</strong></td>
+      <td>Secure Decommissioning</td>
+      <td>Enforce access revocation, API key destruction, and cryptographic data sanitization</td>
+      <td>Platform Eng &amp; Database Administrator</td>
+      <td>Event-driven upon contract termination</td>
+      <td><code>CIS 15.7 Decommissioning Log &amp; Certificate</code></td>
+    </tr>
+  </table>
+
+  <h2>2. Automated Compliance Verification Proof</h2>
+  <table>
+    <tr><th>Control ID</th><th>Requirement</th><th>Target Asset</th><th>Status</th><th>Auditor Details</th></tr>
+    <tr>
+      <td><strong>CIS-15.2-POL-1</strong></td>
+      <td>Master Service Provider Management Policy Established</td>
+      <td><code>CIS_15.2/APPRAISO_SERVICE_PROVIDER_MANAGEMENT_POLICY_MASTER.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Found formal policy POL-SEC-CIS-15.2 covering all mandatory lifecycle pillars with annual review schedule.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-INV-2</strong></td>
+      <td>Inventory Pillar Governed by Policy</td>
+      <td><code>CIS_15.2/CIS_15_2_POLICY_LIFECYCLE_MAPPING.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Pillar 1 explicitly mandates centralized machine-readable inventory linked to CIS 15.1.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-CLS-3</strong></td>
+      <td>Classification Pillar Governed by Policy</td>
+      <td><code>CIS_15.2/CIS_15_2_POLICY_LIFECYCLE_MAPPING.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Pillar 2 mandates 3-tier criticality framework linked to CIS 15.3 classification matrix.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-VET-4</strong></td>
+      <td>Vetting &amp; Due Diligence Pillar Governed by Policy</td>
+      <td><code>CIS_15.2/CIS_15_2_POLICY_LIFECYCLE_MAPPING.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Pillar 3 mandates SOC 2 Type II, ISO 27001, and CUEC reviews linked to CIS 15.5.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-REQ-5</strong></td>
+      <td>Contractual Security Requirements Pillar Governed by Policy</td>
+      <td><code>CIS_15.2/CIS_15_2_POLICY_LIFECYCLE_MAPPING.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Pillar 4 mandates 24h breach notification, encryption at rest/transit, and audit rights linked to CIS 15.4.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-DEC-6</strong></td>
+      <td>Secure Decommissioning Pillar Governed by Policy</td>
+      <td><code>CIS_15.2/CIS_15_2_POLICY_LIFECYCLE_MAPPING.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Pillar 5 mandates IAM revocation, API key destruction, and data return/sanitization linked to CIS 15.7.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-BND-7</strong></td>
+      <td>Management Boundary &amp; Custody Division Defined</td>
+      <td><code>CIS_15.2/APPRAISO_SERVICE_PROVIDER_MANAGEMENT_POLICY_MASTER.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Direct engineering custody (GCP/Firebase) vs MSXI corporate managed platforms (Entra ID/GitHub) formally separated.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.2-REV-8</strong></td>
+      <td>Annual Policy Review Signoff Completed</td>
+      <td><code>CIS_15.2/ANNUAL_POLICY_REVIEW_RECORD.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Annual review signed off for 2026-2027 cycle; next review scheduled Nov 2027.</td>
+    </tr>
+  </table>
+
+  <h2>3. Annual Governance Review Sign-Off</h2>
+  <p><strong>Baseline Period:</strong> November 17, 2026 — November 17, 2027<br>
+  <strong>Approvals:</strong> Head of Cloud Security & Compliance, MSXI Data Governance Officer, Lead DevOps Engineer.<br>
+  <strong>Status:</strong> COMPLIANT & ACTIVELY ENFORCED.</p>
+
+  <div class="footer">
+    Appraiso Cloud Security Governance • Generated automatically by verify_repo_policy_baseline.ps1
+  </div>
+</div>
+</body>
+</html>

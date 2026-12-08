@@ -1,0 +1,8 @@
+"Attribute_Name","GCP_JSON_Field","CIS_Specification","Observed_Value","Compliance_Score"
+"1. Event Timestamp","timestamp","Accurate millisecond UTC timestamp (ISO 8601)","2026-11-09T11:01:31.036444187Z","PASS (100% Present in Schema)"
+"2. Source Address (Client IP)","protoPayload.requestMetadata.callerIp","Source IPv4/IPv6 address of requesting client/user","private","PASS (100% Present in Schema)"
+"3. Destination Target","protoPayload.serviceName / resourceName","Destination service URI, API endpoint, or resource FQDN","serviceprovisioning.googleapis.com","PASS (100% Present in Schema)"
+"4. Username / Authenticated Principal","protoPayload.authenticationInfo.principalEmail","Unique authenticated user ID, service account, or caller email","Active Principal (authenticationInfo.principalEmail)","PASS (100% Present in Schema)"
+"5. Action / Method Name","protoPayload.methodName","Specific transaction, API method, or SQL statement executed","google.api.serviceprovisioning.v1.TenantProjects.GetTenantProject","PASS (100% Present in Schema)"
+"6. Outcome / Status Code","protoPayload.status","Execution result (Success, Error Code, HTTP status, or gRPC code)","Recorded: Code 0 (OK) / Error payload","PASS (100% Present in Schema)"
+"7. Client User-Agent Signature","protoPayload.requestMetadata.callerSuppliedUserAgent","Client software, browser, mobile app, or SDK signature","stubby_client","PASS (100% Present in Schema)"

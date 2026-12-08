@@ -1,0 +1,764 @@
+================================================================================
+APPRAISO CIS CONTROLS v8.1 - CIS 3 DATA PROTECTION SPECIFICATION
+IN-DETAIL DATA STORES & NETWORK DATA FLOWS ARCHITECTURE SPECIFICATION
+================================================================================
+Document Reference    : APPRAISO-CIS-DATA-INVENTORY-FLOWS-001
+Applicable Controls   : CIS 3.1, CIS 3.2, CIS 3.3, CIS 3.4, CIS 3.6, CIS 3.7,
+                        CIS 3.8, CIS 3.10, CIS 3.11, CIS 3.13, CIS 3.14
+Target Environments   : DEV (newaiproject-510015)
+                        NPD (smart-audit-engine-npd)
+                        QA  (smart-audit-engine-qa)
+                        PROD (smart-audit-engine-prd)
+Scope                 : Complete Technical Inventory of Storage Repositories & Network Flows
+Status                : AUDIT READY & COMPLIANCE VALIDATED
+================================================================================
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & SYSTEM TOPOLOGY
+--------------------------------------------------------------------------------
+CIS Safeguards 3.2, 3.6, and 3.8 require organizations to:
+  1. "Establish and maintain a technical inventory of all data stores." (CIS 3.2)
+  2. "Classify, inventory, restrict, encrypt, retain, monitor, and dispose of data." (CIS 3.6)
+  3. "Document every data flow, including source, destination, protocol, encryption, 
+      and classification tier." (CIS 3.8)
+
+This document provides the complete, authoritative specification of:
+  PART A: In-Detail Data Stores Inventory (Where data is stored at rest).
+  PART B: In-Detail Network Data Flows (How data travels across trust boundaries).
+
+HIGH-LEVEL DATA FLOW & STORAGE TOPOLOGY:
+```
+[ Dealership Mobile Device / Tablet ]
+                  │
+                  ├──► (FLOW-01: Direct V4 Signed Upload / HTTPS TLS 1.3)
+                  │         │
+                  │         ▼
+                  │    [ Google Cloud Storage (GCS) ]
+                  │    • Evidence Bucket (DC-01) - 365d Lifecycle
+                  │    • Quarantine Bucket (DC-12) - 30d Lifecycle
+                  │
+                  └──► (FLOW-03: Ingress API Request / HTTPS TLS 1.3)
+                            │
+                            ▼
+               [ Cloud Run Backend API Container ]
+                  │
+                  ├──► (FLOW-04: Private TDS Port 1433 / SSL Enforced)
+                  │         │
+                  │         ▼
+                  │    [ Google Cloud SQL (MS SQL Server) ]
+                  │    • Users & Dealers (DC-02, DC-18)
+                  │    • Appraisals & Jobs (DC-04)
+                  │    • AI Analysis Findings (DC-07)
+                  │    • Immutable Audit Events (DC-09)
+                  │
+                  ├──► (FLOW-05: Private VPC Port 6333 / TLS)
+                  │         │
+                  │         ▼
+                  │    [ Qdrant Vector Database VM ]
+                  │    • Vehicle Damage Embeddings (DC-05)
+                  │
+                  ├──► (FLOW-06: Private Google API / TLS 1.3)
+                  │         │
+                  │         ▼
+                  │    [ Google Vertex AI (Gemini 1.5 Pro) ]
+                  │    • Stateless Multimodal Vision Inspection
+                  │
+                  └──► (FLOW-07: Private Google API / TLS 1.3)
+                            │
+                            ▼
+                       [ Google Secret Manager ]
+                       • 10 Canonical Runtime Secrets (DC-08)
+```
+
+--------------------------------------------------------------------------------
+2. PART A: IN-DETAIL DATA STORES INVENTORY (WHERE DATA IS STORED)
+--------------------------------------------------------------------------------
+Associated CSV File: CIS3Files/CIS_3_DATA_STORES_INVENTORY.csv
+
+1. CATEGORY DC-01: APPRAISAL PHOTO & VIDEO EVIDENCE
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud Storage (GCS)
+   - Resource Target URI    : gs://${PROJECT_ID}-appraiso-evidence-${ENV}
+   - Bucket Subdirectories  : /appraisal-media/{appraisal_id}/*.jpg, *.mp4
+   - Stored Payload Content : High-resolution exterior 360-spins, interior cabin, 
+                              odometer cluster, and chassis VIN stamped images.
+   - Retention Policy       : 365 Days (1 Year) from transaction completion timestamp 
+                              enforced via GCS Lifecycle rule (daysSinceCustomTime: 365).
+   - Noncurrent Versions    : Automatically purged 30 days after replacement.
+   - Soft-Delete Recovery   : 7-day grace window (604,800 seconds) before permanent physical block shred.
+   - Encryption at Rest     : Google-Managed Encryption Keys (GMEK) AES-256 (FIPS 140-2 validated).
+   - Access & Isolation     : Uniform Bucket-Level Access (UBLA = true), Public Access Prevention 
+                              (PAP = enforced), 0 public principals, V4 signed URLs only.
+
+2. CATEGORY DC-02: DEALERSHIP USERS & IDENTITY (PII)
+   - Classification Tier    : Restricted (PII)
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server 2019 Standard)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.DealerUsers, dbo.Users
+   - Stored Payload Content : FullName, CorporateEmail, PhoneNumber, LastLoginIP, 
+                              PasswordHash (Argon2id), RoleEnum, MFAEnabled.
+   - Retention Policy       : Active User Employment + 6 Years post-contract termination.
+   - Disposal Routine       : Scheduled Stored Procedure (dbo.sp_Appraiso_Data_Disposal_Routine) 
+                              overwrites FullName and Email with cryptographic SHA-256 hashes 
+                              (ANONYMIZED_USER_xxx) per GDPR Article 17 (Right to be Forgotten).
+   - Encryption at Rest     : GMEK AES-256 + SQL Server Transparent Data Encryption (TDE).
+   - Access & Isolation     : Private VPC IP only (no public IP address), SSL Mode = ENCRYPTED_ONLY, 
+                              least-privilege database logins restricted to Cloud Run SA.
+
+3. CATEGORY DC-03 & DC-18: DEALERSHIP DIRECTORY & LOCATION MASTER
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.DealerDetails, dbo.Dealers
+   - Stored Payload Content : DealerCode, LegalBusinessName, BillingAddress, City, 
+                              CountryCode, TaxID/VATNumber, RegionalManagerId, OEMProgramCode.
+   - Retention Policy       : Active Dealership Agreement Duration + 6 Years post-termination.
+   - Disposal Routine       : Dealer record status deprecation followed by 6-year archival purge.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+   - Access & Isolation     : Private VPC IP only, TLS 1.2+ mandatory.
+
+4. CATEGORY DC-04: APPRAISAL METADATA & INSPECTION WORKFLOWS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.AppraisalJobs, dbo.Jobs, dbo.BucketEvidenceURLs
+   - Stored Payload Content : AppraisalId, VehicleVIN, Make, Model, ProductionYear, 
+                              OdometerMileage, InspectionStatus, CompletionTimestamp.
+   - Retention Policy       : 6 Years (2,190 Days) from transaction sign-off timestamp.
+   - Disposal Routine       : Stored Procedure cascade purge deletes dependent AI analysis, 
+                              evidence URL pointers, then hard-deletes parent job row.
+   - Backup Retention       : 30 days of daily automated backups + 7-day Point-in-Time Recovery.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+   - Access & Isolation     : Private VPC network isolation, SQL audit trigger logging.
+
+5. CATEGORY DC-05: AI MULTIMODAL VECTOR EMBEDDINGS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Qdrant Vector Database
+   - Resource Target URI    : Compute Engine: qdrant-${ENV}-vm (Internal VPC Private IP)
+   - Vector Collections     : smart_audit_collection, Ford_Italy, volvo
+   - Stored Payload Content : 1536-dimensional dense vector embeddings representing damage 
+                              patterns, AppraisalId, DamageCategory (Dent, Scratch, Glass).
+   - Retention Policy       : 6 Years (Synchronized with parent appraisal in Cloud SQL).
+   - Disposal Routine       : Qdrant REST API Point ID Deletion (/collections/{name}/points/delete). 
+                              Decommissioned programs dropped via DELETE /collections/{name}.
+   - Encryption at Rest     : Google Persistent Disk Default Encryption (AES-256).
+   - Access & Isolation     : Internal VPC private subnet, Port 6333 firewalled exclusively to Cloud Run SA.
+
+6. CATEGORY DC-06: GEOGRAPHIC MARKETS & LOCALIZATION MASTER
+   - Classification Tier    : Internal
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.Markets, dbo.LanguageCodes
+   - Stored Payload Content : MarketId, CountryCode, DefaultLanguage, OEMStandardId, CurrencyCode.
+   - Retention Policy       : Permanent platform configuration (updated as OEM markets expand).
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+
+7. CATEGORY DC-07: AI ANALYSIS DETAILS & DAMAGE FINDINGS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+   - Resource Target URI    : projects/${PROJECT_ID}/instances/appraiso-${ENV}-db
+   - Database Tables        : dbo.AIAnalysisDetails
+   - Stored Payload Content : AuditId, BodyPanelIdentified, DetectedDentsCount, ScratchSeverityScore, 
+                              SuggestedLaborHours, EstimatedRepairCost, ModelConfidenceRating.
+   - Retention Policy       : 6 Years (2,190 Days) from audit sign-off timestamp.
+   - Disposal Routine       : Cascade-purged with parent appraisal record.
+   - Encryption at Rest     : GMEK AES-256 + SQL Server TDE.
+
+8. CATEGORY DC-08: RUNTIME SECRETS, KEYS & API TOKENS
+   - Classification Tier    : Restricted
+   - Actual Storage Service : Google Cloud Secret Manager
+   - Resource Target URI    : projects/${PROJECT_ID}/secrets/appraiso-${ENV}-*
+   - Managed Secrets        : 10 Canonical Secrets (appraiso-db-credentials, qdrant-api-key, 
+                              mailgun-api-key, entra-id-client-secret, firebase-admin-sa-key, 
+                              gcs-signed-url-key, recaptcha-enterprise-key, dlp-crypto-surrogate-key, 
+                              pubsub-oidc-secret, appraiso-jwt-session-secret).
+   - Retention Policy       : 90-Day Automated Rotation Schedule (rotation_period = "7776000s").
+   - Disposal Routine       : Old secret versions destroyed immediately upon rotation; HSM key zeroization.
+   - Encryption at Rest     : Cloud KMS AES-256 Google Hardware Security Modules (HSMs).
+   - Access & Isolation     : roles/secretmanager.secretAccessor bound strictly to runtime SA per secret.
+
+9. CATEGORY DC-09: CLOUD AUDIT LOGS & CERTIFIED REPORTS
+   - Classification Tier    : Confidential
+   - Actual Storage Service : Google Cloud Logging & Google Cloud Storage
+   - Resource Target URI    : gs://${PROJECT_ID}-appraiso-audit-reports-${ENV} & Compliance Log Bucket
+   - Retention Policy       : 365 Days in Cloud Logging Compliance Bucket / 6 Years for final PDF reports.
+   - Disposal Routine       : GCS Object Lifecycle deletion + Cloud Logging bucket TTL expiration.
+   - Encryption at Rest     : GMEK AES-256 (FIPS 140-2).
+   - Access & Isolation     : Immutable logging bucket (optional bucket lock), write-once audit sink.
+
+10. CATEGORY DC-10: SYSTEM TRACES & OPERATIONAL LOGS
+    - Classification Tier    : Internal
+    - Actual Storage Service : Google Cloud Logging (_Default Log Bucket)
+    - Stored Payload Content : Cloud Run stdout/stderr operational traces, API response latencies, errors.
+    - Retention Policy       : 30 Days.
+    - Disposal Routine       : Automated Cloud Logging Log Bucket TTL expiration.
+    - PII Protection         : In-app logging middleware masks sensitive fields (***REDACTED***).
+
+11. CATEGORY DC-11: INFRASTRUCTURE STATE & BUILD ARTIFACTS
+    - Classification Tier    : Internal
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-tfstate
+    - Stored Payload Content : Terraform remote state files, resource configuration metadata.
+    - Retention Policy       : Versioned state; noncurrent versions purged after 30 days.
+    - Encryption at Rest     : GMEK AES-256.
+    - Access & Isolation     : UBLA = true, PAP = enforced, restricted strictly to Cloud Build / CI-CD.
+
+12. CATEGORY DC-12: QUARANTINE FILES & UNVERIFIED UPLOADS
+    - Classification Tier    : Confidential (Untrusted Media)
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-appraiso-quarantine-${ENV}
+    - Stored Payload Content : Unverified mobile uploads, non-whitelisted MIME types, pending antivirus scan.
+    - Retention Policy       : 30 Days from upload timestamp.
+    - Disposal Routine       : GCS Object Lifecycle Delete (age: 30) + 7d soft-delete grace window.
+    - Access & Isolation     : UBLA = true, PAP = enforced, Write-Only intake permission for runtime SA.
+
+13. CATEGORY DC-21: OEM BRAND & PROGRAM LOGOS
+    - Classification Tier    : Public
+    - Actual Storage Service : Google Cloud Storage (GCS)
+    - Resource Target URI    : gs://${PROJECT_ID}-appraiso-static-assets-${ENV}
+    - Stored Payload Content : Ford, Volvo, BMW, Audi vector SVG/PNG logos, dealer portal banners.
+    - Retention Policy       : Active OEM Program Duration.
+    - Disposal Routine       : Manual object deletion upon OEM program sunset.
+    - Access & Isolation     : Public CDN read-only cache; no write access.
+
+14. CATEGORY DC-22: AUDITOR STAFF DIRECTORY
+    - Classification Tier    : Confidential (PII)
+    - Actual Storage Service : Google Cloud SQL (Microsoft SQL Server)
+    - Database Tables        : dbo.AuditorStaff
+    - Stored Payload Content : StaffId, EmployeeName, AuditorEmail, AssignedOEMs, CertificationId.
+    - Retention Policy       : Active Employment Duration.
+    - Disposal Routine       : SQL User Deprecation and PII Anonymization upon contract end.
+
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+3. PART B: IN-DETAIL NETWORK DATA FLOWS (HOW DATA TRAVELS - TARGET ARCHITECTURE)
+--------------------------------------------------------------------------------
+Source Authority : Appraiso Data Flows CIS 3.8.pptx (Miracle Software Systems for MSXI)
+Date             : 29 October 2026
+Scope            : 30 Target-State Flows (F01 to F30) spanning DEV, UAT, and PROD
+Associated CSV   : CIS3Files/CIS_3.8_Data_Flows/CIS_3_DATA_FLOWS_INVENTORY.csv
+Associated MD    : CIS3Files/CIS_3.8_Data_Flows/CIS_3_TECHNICAL_DATA_INVENTORY.md
+
+FLOW F01: DEALER BROWSER ACCESS & APP INGRESS
+- Full Pathway           : Dealer browser -> Regional LB + Cloud Armor -> Appraiso App
+- Source Component       : Dealership Users (Dealer Mobile / Tablet Browser)
+- Destination Component  : Regional HTTPS Load Balancer + Cloud Armor -> Appraiso App (Cloud Run)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443
+- Authentication         : Identity Platform token with TOTP MFA; app RBAC claims
+- Encryption in Transit  : TLS 1.2+ Enforced (Google-managed Regional LB SSL Certificate)
+- Encryption at Rest     : Volatile container memory; no local disk persistence
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Dealership appraisal staff access the web application through a Regional External HTTPS Load Balancer protected by Google Cloud Armor WAF rules (OWASP Core Rule Set, rate limiting, and geofencing). Ingress traffic terminates at the Regional LB, which proxies requests to the Cloud Run serverless container instance over Google's internal network. Session validation is enforced using Identity Platform JWT bearer tokens with Time-based One-Time Password (TOTP) MFA.
+
+FLOW F02: CORPORATE AUDITOR BROWSER ACCESS & APP INGRESS
+- Full Pathway           : Auditor browser -> Regional LB + Cloud Armor -> Appraiso App
+- Source Component       : MSXI Corporate Auditors (Auditor Workstations / Laptops)
+- Destination Component  : Regional HTTPS Load Balancer + Cloud Armor -> Appraiso App (Cloud Run)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443
+- Authentication         : Microsoft Entra ID token with MSXI Corporate MFA; app RBAC
+- Encryption in Transit  : TLS 1.2+ Enforced (Google-managed Regional LB SSL Certificate)
+- Encryption at Rest     : Volatile container memory; no local disk persistence
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google & Microsoft
+- Design Status          : Decided Path
+- Technical Narrative    : MSXI Corporate Auditors access the audit engine via the Regional HTTPS Load Balancer. User identity is authenticated against the MSXI Corporate Microsoft Entra ID tenant with corporate MFA policies. Appraiso backend validates the Entra ID claims (OIDC/OAuth 2.0) and enforces role-based access control (RBAC) permitting auditors to inspect appraisal dossiers, view AI damage findings, and export audit compliance packages.
+
+FLOW F03: DEALER AUTHENTICATION & TOTP CHALLENGE
+- Full Pathway           : Dealer browser -> Identity Platform (sign-in, TOTP)
+- Source Component       : Dealer Browser
+- Destination Component  : Google Cloud Identity Platform
+- Data Classification    : Secret
+- Protocol & Port        : HTTPS 443
+- Authentication         : User Password + TOTP Multi-Factor Authentication (MFA)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Google Cloud Identity Platform managed encryption (KMS AES-256)
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Dealers initiate interactive sign-in by submitting username/password credentials directly to Google Cloud Identity Platform over HTTPS. The user is prompted for a TOTP challenge (Google Authenticator / MS Authenticator). Upon successful verification, Identity Platform issues an asymmetric RS256 signed ID token containing dealership tenancy attributes.
+
+FLOW F04: AUDITOR CORPORATE SSO AUTHENTICATION
+- Full Pathway           : Auditor browser -> Microsoft Entra ID (MSXI tenant)
+- Source Component       : Auditor Browser
+- Destination Component  : Microsoft Entra ID (MSXI Corporate Tenant)
+- Data Classification    : Secret
+- Protocol & Port        : HTTPS 443
+- Authentication         : MSXI Corporate Entra ID with Conditional Access & Corporate MFA
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Microsoft Entra ID cloud tenant managed encryption
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Microsoft
+- Design Status          : Decided Path
+- Technical Narrative    : MSXI auditors authenticate against the corporate Microsoft Entra ID directory. Conditional Access policies enforce corporate device compliance and MFA. Entra ID issues an RS256 signed JWT asserting corporate auditor identity, security groups, and OEM program assignments.
+
+FLOW F05: BACKEND TOKEN VALIDATION & PUBLIC KEYS RETRIEVAL
+- Full Pathway           : Appraiso App -> Identity Platform / Entra ID token or key endpoints
+- Source Component       : Appraiso App (Cloud Run Backend)
+- Destination Component  : Identity Platform / Microsoft Entra ID JWKS Endpoints
+- Data Classification    : Secret
+- Protocol & Port        : HTTPS 443
+- Authentication         : Public Key Cryptography (JWKS caching) / OAuth Client Credentials (TBD)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : In-memory caching of public JSON Web Key Sets (JWKS)
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google & Microsoft
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Appraiso backend queries the Identity Platform and Entra ID `/.well-known/jwks.json` endpoints to fetch public signing keys for signature verification. Decision 1 tracks whether backend token validation uses direct internet egress or Cloud NAT egress through an environment VPC.
+
+FLOW F06: V4 PRE-SIGNED URL GENERATION (SIGNBLOB)
+- Full Pathway           : Appraiso App -> Cloud Storage API (signBlob for signed URL)
+- Source Component       : Appraiso App (Cloud Run Backend)
+- Destination Component  : Google Cloud Storage API / IAM Credentials API
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : App Service Account (ADC); keyless signBlob (roles/iam.serviceAccountTokenCreator)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : N/A (Ephemeral signed URL string with 15-minute TTL)
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : When a client requests a media upload slot, the backend requests IAM Credentials API `signBlob` to cryptographically sign a V4 PUT URL targeting the evidence bucket with a maximum 15-minute TTL. Decision 2 tracks whether Private Google Access (PGA) or Private Service Connect (PSC) is utilized for Google API egress.
+
+FLOW F07: DIRECT EVIDENCE MEDIA UPLOAD (V4 SIGNED PUT)
+- Full Pathway           : Dealer Browser -> Evidence Bucket (Direct Upload)
+- Source Component       : Dealer Browser
+- Destination Component  : Google Cloud Storage Evidence Bucket (gs://*-evidence-*)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 V4 signed PUT
+- Authentication         : V4 Pre-Signed URL (15-min TTL or less); ownership verified prior to issue
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Customer-Managed Encryption Keys (CMEK) AES-256 with 90-day rotation
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Browser streams photographic appraisal evidence (JPEG, PNG, WebP) directly to GCS via HTTP PUT using the pre-signed URL. Traffic flows directly to Google Front End (GFE) without traversing the application container, eliminating backend bandwidth bottlenecks. Uploaded objects are encrypted with CMEK.
+
+FLOW F08: NODE PROXY UPLOAD PATH FOR MEDIA/VIDEO
+- Full Pathway           : Dealer Browser -> Appraiso App -> Evidence Bucket (Node proxy)
+- Source Component       : Dealer Browser
+- Destination Component  : Appraiso App -> GCS Evidence Bucket
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443
+- Authentication         : User Session Token (App Ingress); App Service Account (GCS Egress)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : CMEK AES-256 in Evidence Bucket
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Alternative upload path where large media or multipart video recordings are proxied through the Appraiso Node.js container before writing to GCS. Decision 3 tracks the exact file types and MIME constraints that route via the Node proxy rather than direct V4 signed upload.
+
+FLOW F09: APPRAISO APP TO CLOUD SQL (RELATIONAL DATA & AUDIT)
+- Full Pathway           : Appraiso App -> Cloud SQL for SQL Server (Private IP)
+- Source Component       : Appraiso App (Cloud Run)
+- Destination Component  : Google Cloud SQL (Microsoft SQL Server Standard - Private IP)
+- Data Classification    : Confidential
+- Protocol & Port        : SQL Server TDS over TLS (Port 1433 / TBD)
+- Authentication         : Least-privilege SQL login credentials retrieved from Secret Manager
+- Encryption in Transit  : ENCRYPTED_ONLY (TLS 1.2+ mandatory)
+- Encryption at Rest     : Google-Managed Encryption Keys (GMEK) AES-256 + SQL Server TDE
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Cloud Run app queries Cloud SQL for core relational business entities (users, dealers, appraisals, and audit logs) over a private IP via Serverless VPC Access. Decision 4 tracks whether Cloud Run connects directly via private IP or via Cloud SQL Auth Proxy sidecar/connector.
+
+FLOW F10: WORK REQUEST DISPATCH TO PUB/SUB
+- Full Pathway           : Appraiso App -> Pub/Sub Topic (Work Request, Metadata Only)
+- Source Component       : Appraiso App (Cloud Run)
+- Destination Component  : Google Cloud Pub/Sub Topic (work-requests-topic)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : App Service Account (ADC) with roles/pubsub.publisher bound strictly to topic
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Google-managed encryption at rest (KMS AES-256)
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : When appraisal intake is completed, the app publishes an asynchronous execution job message containing appraisal ID, evidence GCS URIs, and OEM parameters. No binary payload is ever included in the message body. Work requests are published over TLS to Google Pub/Sub.
+
+FLOW F11: PUB/SUB PUSH DELIVERY TO PRIVATE AI WORKER
+- Full Pathway           : Pub/Sub Push Subscription -> appraiso-ai-worker (Internal Ingress)
+- Source Component       : Google Cloud Pub/Sub Push Subscription
+- Destination Component  : appraiso-ai-worker (Cloud Run Private Ingress)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443
+- Authentication         : Push Service Account with audience-bound OIDC token (roles/run.invoker)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Volatile container memory
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Pub/Sub pushes work request messages to `appraiso-ai-worker`. The worker service is configured with ingress = 'internal', rejecting any direct public internet traffic. Pub/Sub authenticates each HTTP POST request using a signed Google OIDC token verified by the Cloud Run runtime.
+
+FLOW F12: AI WORKER TO CLOUD SQL (FINDINGS PERSISTENCE)
+- Full Pathway           : appraiso-ai-worker -> Cloud SQL (Direct VPC Egress)
+- Source Component       : appraiso-ai-worker (Cloud Run)
+- Destination Component  : Google Cloud SQL (Microsoft SQL Server - Private IP)
+- Data Classification    : Confidential
+- Protocol & Port        : SQL Server TDS over TLS (Port 1433)
+- Authentication         : Dedicated Worker SQL login credentials retrieved from Secret Manager
+- Encryption in Transit  : ENCRYPTED_ONLY (TLS 1.2+ mandatory)
+- Encryption at Rest     : GMEK AES-256 + SQL Server TDE
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : After performing AI visual inspection, the worker records vehicle damage coordinates, severity scores, repair hour estimates, and confidence ratings into `dbo.AIAnalysisDetails` in Cloud SQL via Direct VPC Egress over private IP with TLS enforced.
+
+FLOW F13: AI WORKER TO QDRANT VECTOR CLUSTER (EMBEDDINGS SEARCH)
+- Full Pathway           : appraiso-ai-worker -> Qdrant VM (Private IP)
+- Source Component       : appraiso-ai-worker (Cloud Run)
+- Destination Component  : Qdrant Vector Database VM (Compute Engine Private IP)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 6333 (Qdrant REST / gRPC)
+- Authentication         : Qdrant API Key retrieved from Secret Manager; VPC firewall restricted to worker
+- Encryption in Transit  : TLS Enforced
+- Encryption at Rest     : Google Persistent Disk Default Encryption (GMEK AES-256); CSEK Decision 11 open
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google (Self-Managed Qdrant on GCE)
+- Design Status          : Decided Path
+- Technical Narrative    : Strict architecture isolation: only `appraiso-ai-worker` is permitted network ingress to Qdrant. The worker queries and stores 1536-dimensional vehicle damage embeddings for cosine similarity lookups against historical repair records. Decision 11 tracks potential CSEK (Customer-Supplied Encryption Keys) disk encryption.
+
+FLOW F14: AI WORKER TO VERTEX AI (GEMINI 3.5 FLASH INFERENCE)
+- Full Pathway           : appraiso-ai-worker -> Vertex AI Gemini 3.5 Flash
+- Source Component       : appraiso-ai-worker (Cloud Run)
+- Destination Component  : Google Vertex AI API (Gemini 3.5 Flash Multimodal Endpoint)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Worker Service Account (ADC) with least-privilege roles/aiplatform.user
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Stateless Google AI processing; prompts not logged or used for training
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Worker sends multimodal prompts to Google Vertex AI Gemini 3.5 Flash for automated visual damage detection. Decision 5 tracks the exact embedding model ID configured alongside Gemini 3.5 Flash.
+
+FLOW F15: VERTEX AI DIRECT EVIDENCE READ (GS:// READ)
+- Full Pathway           : Vertex AI -> Evidence Bucket (gs:// read)
+- Source Component       : Google Vertex AI Service Agent
+- Destination Component  : Google Cloud Storage Evidence Bucket
+- Data Classification    : Confidential
+- Protocol & Port        : Google Internal Backbone
+- Authentication         : Backend Identity (ADC); roles/storage.objectViewer on Vertex SA
+- Encryption in Transit  : Google Internal Infrastructure Encryption
+- Encryption at Rest     : CMEK AES-256 in Evidence Bucket
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Vertex AI multimodal vision reads vehicle photographs directly from the evidence bucket using internal Google Cloud authenticated storage paths (`gs://bucket/path`), avoiding round-trip image downloading through the worker container.
+
+FLOW F16: APPLICATION & WORKER RUNTIME SECRET RETRIEVAL
+- Full Pathway           : Appraiso App & Worker -> Secret Manager
+- Source Component       : Appraiso App & appraiso-ai-worker (Cloud Run)
+- Destination Component  : Google Cloud Secret Manager API
+- Data Classification    : Secret
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Per-secret roles/secretmanager.secretAccessor bound to named SAs
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Cloud KMS HSM AES-256
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Services retrieve database passwords, Qdrant API keys, and third-party credentials into volatile memory buffers upon initialization or rotation alerts. Decision 2 tracks PGA vs PSC routing for Secret Manager egress.
+
+FLOW F17: TRANSACTIONAL EMAIL NOTIFICATION (MAILGUN EGRESS)
+- Full Pathway           : Appraiso App -> Mailgun API (Dealership Names, Dates)
+- Source Component       : Appraiso App (Cloud Run)
+- Destination Component  : Mailgun API (api.mailgun.net)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443
+- Authentication         : Mailgun API Key retrieved from Secret Manager
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Mailgun provider managed storage
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Mailgun
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : App dispatches automated email notifications (appraisal completion alerts, auditor notifications) to Mailgun containing dealership names, dates, and appraisal reference IDs. Decision 1 tracks Cloud Run outbound path (direct internet vs VPC NAT).
+
+FLOW F18: AUDIT REPORT GENERATION & SQL INDEXING
+- Full Pathway           : Appraiso App or Worker -> Report Bucket & SQL Index
+- Source Component       : Appraiso App or appraiso-ai-worker
+- Destination Component  : GCS Report Bucket (gs://*-reports-*) & Cloud SQL
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API & TDS 1433
+- Authentication         : Service Account (ADC) with roles/storage.objectCreator
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : GMEK AES-256; automated Archive storage class transition after 12 months
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Generates certified appraisal PDF dossiers, stores the document in the dedicated report bucket, and indexes the document URI in Cloud SQL. Decision 6 tracks whether App or Worker possesses primary ownership for report generation.
+
+FLOW F19: AUTHORIZED REPORT & EVIDENCE DOWNLOAD
+- Full Pathway           : Report or Evidence Bucket -> Browser (Download)
+- Source Component       : Google Cloud Storage (Report or Evidence Bucket)
+- Destination Component  : Dealer or Auditor Browser
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 V4 signed GET
+- Authentication         : Fresh authorization per request; short-lived signed URL (15-min TTL)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : CMEK / GMEK AES-256
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Authorized dealers or MSXI corporate auditors retrieve signed PDF reports or original evidence photos via V4 Pre-Signed GET URLs issued on-demand by the application backend after re-verifying tenancy permissions.
+
+FLOW F20: DETECTIVE INSPECTION TRIGGER PIPELINE
+- Full Pathway           : Evidence Bucket -> Inspection Jobs (Trigger)
+- Source Component       : Google Cloud Storage Evidence Bucket (Object Finalized)
+- Destination Component  : Cloud Run Jobs (Inspection Engine)
+- Data Classification    : Confidential
+- Protocol & Port        : Google Event Delivery (Eventarc / Pub/Sub - TBD)
+- Authentication         : Dedicated Inspection Service Account with invoke permissions
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Ephemeral job execution memory
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : When a new evidence file is finalized in GCS, an event triggers detective inspection. Decision 7 tracks the exact trigger mechanism between Google Eventarc or direct Pub/Sub storage notification.
+
+FLOW F21: FFMPEG VIDEO FRAME EXTRACTION TO TEMP BUCKET
+- Full Pathway           : Inspection Job (FFmpeg) -> Temporary Bucket
+- Source Component       : Cloud Run Inspection Job (FFmpeg Container)
+- Destination Component  : Google Cloud Storage Temporary Bucket
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Inspection Service Account with scoped bucket access
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : CMEK AES-256; scheduled automated 24-hour cleanup rule
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Detective inspection extracts candidate video frames from 360-degree walkaround MP4 video files using FFmpeg, writing ephemeral frame JPEGs to a temporary CMEK-encrypted staging bucket with a strict 24-hour TTL purge lifecycle rule.
+
+FLOW F22: INSPECTION AUDIO TRANSCRIPTION (SPEECH-TO-TEXT)
+- Full Pathway           : Inspection Job -> Google Speech-to-Text API
+- Source Component       : Cloud Run Inspection Job
+- Destination Component  : Google Cloud Speech-to-Text API
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Inspection Service Account with roles/speech.client
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Stateless audio processing; data processing location pinned to GCP region
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Inspection job extracts audio tracks from video walkarounds and submits them to Google Speech-to-Text API for transcription to detect spoken notes or warranty disclosures. Data location is strictly pinned to EU/US project region.
+
+FLOW F23: SENSITIVE DATA PROTECTION (SDP / DLP) SCANNING
+- Full Pathway           : Inspection Job -> Sensitive Data Protection API
+- Source Component       : Cloud Run Inspection Job
+- Destination Component  : Google Cloud Sensitive Data Protection (DLP API)
+- Data Classification    : Confidential
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Inspection Service Account with roles/dlp.user
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Stateless DLP inspection; findings emitted without storing payload data
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Submits audio transcripts and image metadata to Google Cloud Sensitive Data Protection (DLP) to scan for inadvertent PII disclosures (credit card numbers, driver's licenses, SSNs, personal phone numbers, or passwords).
+
+FLOW F24: INSPECTION FINDINGS PERSISTENCE & AUDIT LOGGING
+- Full Pathway           : Inspection Job -> Cloud SQL & Cloud Logging
+- Source Component       : Cloud Run Inspection Job
+- Destination Component  : Cloud SQL (Inspection Findings) & Cloud Logging (Security Events)
+- Data Classification    : Confidential
+- Protocol & Port        : SQL Server TDS over TLS & HTTPS 443
+- Authentication         : Inspection Service Account with roles/logging.logWriter
+- Encryption in Transit  : TLS Enforced (Database ENCRYPTED_ONLY & Google TLS 1.2+)
+- Encryption at Rest     : Google-managed disk encryption
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Inspection job writes sanitized compliance findings to Cloud SQL and emits high-severity structured security event logs into Cloud Logging. Crucially, raw sensitive text is excluded from logs; only finding IDs, rules matched, and risk scores are emitted.
+
+FLOW F25: ORGANIZATION AGGREGATED AUDIT LOG EXPORT
+- Full Pathway           : Cloud Logging -> Central Pub/Sub (Org Aggregated Sink)
+- Source Component       : Google Cloud Logging (Environment Projects npd / qa / prd)
+- Destination Component  : MSXI Central Security Project Pub/Sub Topic
+- Data Classification    : Telemetry
+- Protocol & Port        : Google Internal (Log Sink Infrastructure)
+- Authentication         : Cloud Logging Sink Writer Identity (Service Account) with roles/pubsub.publisher
+- Encryption in Transit  : Google Internal Infrastructure Encryption
+- Encryption at Rest     : Google-managed encryption at rest
+- Project & Environment  : All Environment Projects -> MSXI Central Security Project
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Organization-level log sinks automatically capture Admin Activity, System Event, and Data Access audit logs across all Appraiso projects, exporting them in real-time to a central Pub/Sub topic in the MSXI Central Security Project.
+
+FLOW F26: LEVELBLUE MSSP / SIEM SENSOR TELEMETRY EGRESS
+- Full Pathway           : LevelBlue Sensor VM -> LevelBlue Platform
+- Source Component       : LevelBlue Sensor VM (MSXI Central Security Project)
+- Destination Component  : LevelBlue MSSP / SIEM Platform (External Endpoint)
+- Data Classification    : Telemetry
+- Protocol & Port        : HTTPS 443 Outbound
+- Authentication         : Pub/Sub Pull Subscriber Identity; LevelBlue Sensor Mutual TLS / API Token
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : LevelBlue managed encrypted security data lake
+- Project & Environment  : MSXI Central Security Project -> LevelBlue Cloud
+- Service Provider       : LevelBlue
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : A dedicated LevelBlue sensor VM pulls audit log messages from the central Pub/Sub subscription and forwards encrypted telemetry outbound to the LevelBlue MSSP SIEM. Decision 8 tracks NAT and proxy egress details for sensor outbound traffic.
+
+FLOW F27: MICROSOFT DEFENDER FOR ENDPOINT (MDE) EGRESS
+- Full Pathway           : MDE on Qdrant VMs -> Defender Platform -> LevelBlue
+- Source Component       : Microsoft Defender for Endpoint Agent on Qdrant VMs
+- Destination Component  : Microsoft Defender Cloud Platform -> LevelBlue MSSP
+- Data Classification    : Telemetry
+- Protocol & Port        : HTTPS 443 Outbound
+- Authentication         : MDE Onboarding Package & Connector Credential
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Microsoft Defender cloud data store
+- Project & Environment  : DEV, UAT, PROD VPCs -> Microsoft Defender Cloud
+- Service Provider       : Microsoft & LevelBlue
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : MDE agent running on Qdrant Compute Engine hosts emits endpoint telemetry, threat detection events, and vulnerability signals outbound to Microsoft Defender. Decision 9 tracks the exact outbound network path from Qdrant VMs (Cloud NAT vs Proxy).
+
+FLOW F28: NAMED ADMINISTRATOR IAP SECURE SSH ACCESS
+- Full Pathway           : Named Administrator -> Identity-Aware Proxy (IAP) -> Qdrant VM (SSH)
+- Source Component       : Authorized Named Administrator Workstation
+- Destination Component  : Identity-Aware Proxy (IAP) TCP Forwarding -> Qdrant VM
+- Data Classification    : Secret
+- Protocol & Port        : SSH Port 22 encapsulated through IAP TCP Forwarding
+- Authentication         : MFA-backed Named Identity, Google OS Login, roles/iap.tunnelResourceAccessor
+- Encryption in Transit  : IAP TLS Tunnel + SSH Cryptographic Tunnel
+- Encryption at Rest     : N/A (Interactive administration session)
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Zero public IP SSH ingress: Qdrant VMs possess private IPs only. Administrators authenticate via Google Identity with corporate MFA and establish SSH tunnels through Google Identity-Aware Proxy (IAP). OS Login enforces audit logging of all administrative shell sessions.
+
+FLOW F29: CI/CD DEPLOYMENT PIPELINE & BINARY AUTHORIZATION
+- Full Pathway           : Cloud Build -> Artifact Registry -> Cloud Run
+- Source Component       : Google Cloud Build CI/CD Pipeline
+- Destination Component  : Google Artifact Registry -> Cloud Run (DEV, UAT, PROD)
+- Data Classification    : Build
+- Protocol & Port        : HTTPS 443 Google API
+- Authentication         : Pipeline Service Account identities; Binary Authorization Attestor (PROD)
+- Encryption in Transit  : TLS 1.2+ Enforced
+- Encryption at Rest     : Google-managed container registry encryption; signed cryptographic attestations
+- Project & Environment  : Build Project TBD (DEV, UAT, PROD CI/CD)
+- Service Provider       : Google
+- Design Status          : Open Item (TBD)
+- Technical Narrative    : Cloud Build compiles container images, generates Software Bills of Materials (SBOMs), performs vulnerability scanning, and deploys images to Cloud Run. In PROD, Google Binary Authorization enforces cryptographic attestor signatures. Decision 10 tracks build project layout and triggers.
+
+FLOW F30: PROTECTED DISASTER RECOVERY REPLICATION & STORAGE
+- Full Pathway           : Cloud SQL & Qdrant -> Protected Recovery Storage
+- Source Component       : Google Cloud SQL & Qdrant Compute Engine VM Disks
+- Destination Component  : Protected Recovery Storage (Multi-Region Backup & Snapshot Vault)
+- Data Classification    : Confidential
+- Protocol & Port        : Google Internal Replication Pipeline
+- Authentication         : Dedicated Backup & Recovery Service Identities (Separate IAM admin boundary)
+- Encryption in Transit  : Google Internal Infrastructure Encryption
+- Encryption at Rest     : Google-Managed Encryption Keys + CMEK for video snapshot archives
+- Project & Environment  : DEV (smart-audit-engine-npd), UAT (smart-audit-engine-qa), PROD (smart-audit-engine-prd)
+- Service Provider       : Google
+- Design Status          : Decided Path
+- Technical Narrative    : Cloud SQL automated daily backups and Qdrant persistent disk snapshots replicate to protected multi-region disaster recovery storage with segregated IAM permissions, ensuring operational resilience and compliance with CIS 3.4 recovery requirements.
+
+--------------------------------------------------------------------------------
+4. PART C: TRACKED ARCHITECTURE DECISIONS & GOVERNANCE
+--------------------------------------------------------------------------------
+The target-state architecture tracks 12 discrete architectural decision items
+assigned to named technical owners (Miracle Cloud Engineers CE-1/2/3, Full-Stack 
+Engineers FSE, and MSXI Data Owner).
+
+ITEM #01:
+- Decision Required : Backend token validation method (F05) and Cloud Run internet egress path, direct or VPC plus NAT (F05, F17)
+- Associated Flows  : F05, F17
+- Assigned Owner    : CE-1 with FSE
+- Current Status    : Open
+
+ITEM #02:
+- Decision Required : Private Google Access or Private Service Connect for Google APIs (F06, F16)
+- Associated Flows  : F06, F16
+- Assigned Owner    : CE-1
+- Current Status    : Open
+
+ITEM #03:
+- Decision Required : File types that use the Node proxy upload path (F08)
+- Associated Flows  : F08
+- Assigned Owner    : FSE
+- Current Status    : Open
+
+ITEM #04:
+- Decision Required : Cloud SQL connection method, direct or connector, and port (F09)
+- Associated Flows  : F09
+- Assigned Owner    : CE-2 with FSE
+- Current Status    : Open
+
+ITEM #05:
+- Decision Required : Exact embedding model ID alongside Gemini 3.5 Flash (F14)
+- Associated Flows  : F14
+- Assigned Owner    : FSE
+- Current Status    : Open
+
+ITEM #06:
+- Decision Required : Which service writes reports, app or worker (F18)
+- Associated Flows  : F18
+- Assigned Owner    : FSE
+- Current Status    : Open
+
+ITEM #07:
+- Decision Required : Inspection trigger mechanism, for example Eventarc or Pub/Sub notification (F20)
+- Associated Flows  : F20
+- Assigned Owner    : CE-3
+- Current Status    : Open
+
+ITEM #08:
+- Decision Required : LevelBlue sensor NAT or proxy egress details (F26)
+- Associated Flows  : F26
+- Assigned Owner    : MSXI, with CE-3
+- Current Status    : Open
+
+ITEM #09:
+- Decision Required : Qdrant VM outbound path for MDE (F27)
+- Associated Flows  : F27
+- Assigned Owner    : CE-1
+- Current Status    : Open
+
+ITEM #10:
+- Decision Required : Cloud Build project and per-environment triggers (F29)
+- Associated Flows  : F29
+- Assigned Owner    : CE-3
+- Current Status    : Open
+
+ITEM #11:
+- Decision Required : Qdrant disk CSEK decision, GCP 4.7 (F13)
+- Associated Flows  : F13
+- Assigned Owner    : MSXI, with CE-2
+- Current Status    : Open
+
+ITEM #12:
+- Decision Required : Final data classes for every flow (all)
+- Associated Flows  : All (F01-F30)
+- Assigned Owner    : Data Owner (MSXI)
+- Current Status    : Provisional
+
+--------------------------------------------------------------------------------
+5. PART D: ANNUAL REVIEW CYCLE & MATERIAL CHANGE GOVERNANCE
+--------------------------------------------------------------------------------
+Per CIS Controls v8.1 Safeguard 3.8, data flows must be reviewed annually and
+prior to the production deployment of any material architecture changes.
+
+REVIEW LIFECYCLE:
+- Current Target Version : 0.1 Target-State Draft (29 October 2026)
+- Review Authority       : Miracle Software Systems & MSXI Data Owner
+- Validation Phase       : Week 13 Target-State Production Validation
+- Target v1.0 Approval   : Validated against deployed DEV, UAT, and PROD configurations
+- Next Mandatory Review  : 12 months post-approval (Annual Cadence)
+
+MATERIAL CHANGE TRIGGERS (Mandatory Re-Evaluation & Approval):
+1. A new service, cloud provider, or third-party integration is introduced.
+2. A new type or category of data is introduced into an existing network flow.
+3. A change to authentication protocols (e.g., OIDC, mTLS) or cryptographic algorithms.
+4. A new network trust boundary crossing or egress pathway is created.
+5. A new environment, cloud project, VPC, or hosting region is provisioned.
+6. Closing or formally resolving any of the 12 tracked architecture open items.
+
+================================================================================
+END OF SPECIFICATION - APPRAISO-CIS-DATA-INVENTORY-FLOWS-001 (30 TARGET FLOWS)
+================================================================================

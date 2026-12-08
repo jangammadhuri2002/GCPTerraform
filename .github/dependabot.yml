@@ -1,0 +1,65 @@
+# ==============================================================================
+# CIS CONTROL 7.4: AUTOMATED APPLICATION PATCH MANAGEMENT (GITHUB DEPENDABOT)
+# Automated Weekly Dependency & Security Updates across Code, Docker, and IaC
+# ==============================================================================
+version: 2
+updates:
+  # 1. Python Application Dependencies (Cloud Run Microservices)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    labels:
+      - "security"
+      - "cis-control-7"
+      - "dependencies"
+      - "automated-patch"
+
+  # 2. Docker Container Base Images (Cloud Run Workloads)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "security"
+      - "cis-control-7"
+      - "docker"
+      - "automated-patch"
+
+  # 3. Terraform IaC Providers (GCP Infrastructure)
+  - package-ecosystem: "terraform"
+    directory: "/infra"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "security"
+      - "cis-control-7"
+      - "terraform"
+      - "automated-patch"
+
+  # 4. CI/CD GitHub Actions Workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "security"
+      - "cis-control-7"
+      - "ci-cd"
+      - "automated-patch"

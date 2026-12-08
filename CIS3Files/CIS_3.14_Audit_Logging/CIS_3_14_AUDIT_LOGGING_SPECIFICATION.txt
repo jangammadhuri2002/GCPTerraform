@@ -1,0 +1,108 @@
+================================================================================
+APPRAISO PLATFORM - CIS CONTROLS v8.1 DATA PROTECTION COMPLIANCE
+SAFEGUARD 3.14: LOG SENSITIVE DATA ACCESS
+TECHNICAL ARCHITECTURE & SPECIFICATION REPORT
+================================================================================
+Document ID    : APPRAISO-CIS-3.14-LOG-SPEC-v1.0
+Framework      : CIS Controls v8.1 / ISO 27001:2022 A.8.15, A.8.16 / SOC 2 Type II
+Safeguard Ref  : 3.14 - Log Sensitive Data Access
+Implementation : Implementation Group 2 (IG2) & Implementation Group 3 (IG3)
+Target Systems : Google Cloud Logging, Cloud Audit Logs, GCS, Cloud SQL (dbo.AppraisoAuditEvents),
+                 Secret Manager, Cloud Armor WAF, Vertex AI (Gemini 1.5)
+Environments   : DEV (newaiproject-510015), NPD, QA, PROD
+Status         : ARCHITECTED & VERIFIED IN INFRASTRUCTURE AS CODE
+================================================================================
+
+1. EXECUTIVE SUMMARY & OBJECTIVE
+--------------------------------------------------------------------------------
+CIS Controls v8.1 Safeguard 3.14 establishes:
+"Log sensitive data access, including as a minimum, modification and disposal.
+ Capture actor, target asset, action, timestamp, result, and correlation ID."
+
+Appraiso enforces a Two-Tier Audit Logging Architecture:
+  Layer 1: Infrastructure-Level Cloud Audit Logs across GCP managed services.
+  Layer 2: Application-Level Immutable Audit Events Ledger in SQL Server.
+
+The Golden Rule of CIS 3.14:
+  "Do not log secrets or full evidence content."
+  Plaintext passwords, bearer tokens, API keys, and raw media bytes are strictly
+  excluded from all audit streams.
+
+
+2. LAYER 1: GOOGLE CLOUD AUDIT LOGS (INFRASTRUCTURE LEVEL)
+--------------------------------------------------------------------------------
+Enforced via google_project_iam_audit_config in infra/logging.tf and infra/sql.tf:
+  • storage.googleapis.com       : DATA_READ, DATA_WRITE, ADMIN_READ
+  • secretmanager.googleapis.com : DATA_READ, DATA_WRITE, ADMIN_READ
+  • sqladmin.googleapis.com      : DATA_READ, DATA_WRITE, ADMIN_READ
+
+Centralized Compliance Log Bucket:
+  - Bucket ID    : appraiso-audit-logs-${var.environment}
+  - Location     : global
+  - Retention    : 365 Days (1 Full Year)
+  - Immutability : Locked retention policy (var.lock_audit_log_retention)
+
+Aggregated Compliance Log Sink:
+  - Name         : appraiso-compliance-sink-${var.environment}
+  - Filter       : Captures Cloud Audit Activity, Data Access, GCS events,
+                   Cloud SQL events, Secret Manager access, and Cloud Armor WAF blocks.
+  - Writer Identity : Unique Google Cloud logging service account.
+
+Long-Term GCS Compliance Log Archive Sink:
+  - Name         : appraiso-gcs-log-archive-sink-${var.environment}
+  - Destination  : gs://${var.project_id}-appraiso-evidence-${var.environment}
+  - Role         : Exports nightly logs so they are profiled by monthly Cloud DLP jobs.
+
+
+3. LAYER 2: IMMUTABLE APPLICATION AUDIT LEDGER (BUSINESS LEVEL)
+--------------------------------------------------------------------------------
+Managed in Microsoft SQL Server via dbo.AppraisoAuditEvents in scripts/sp_Appraiso_Data_Disposal_Routine.sql:
+
+Six Core Attributes Captured per Record:
+  1. Actor / Principal : UserId, UserRole, DealerId
+  2. Target Asset      : ResourceTarget (dbo.AppraisalJobs, gs://appraiso-evidence)
+  3. Action Enum       : EventType (SENSITIVE_READ, SENSITIVE_CHANGE, SENSITIVE_DELETE,
+                         SIGNED_URL_ISSUED, AI_SUGGESTION_GENERATED, HUMAN_OVERRIDE,
+                         REPORT_GENERATED)
+  4. Timestamp         : EventTimestamp (DATETIMEOFFSET(7) UTC)
+  5. Result Status     : Captured via transaction success and error trapping
+  6. Source / Context  : ClientIpAddress (IPv4/IPv6), ResourceId (AppraisalId/VIN)
+
+Immutability Trigger:
+  - Name    : TR_AppraisoAuditEvents_PreventTampering
+  - Type    : INSTEAD OF UPDATE, DELETE
+  - Action  : Throws Error 50001 and rolls back any attempt to modify or delete audit rows.
+  - SA Role : Appraiso application service account has INSERT and SELECT only. Zero DDL.
+
+Distinguishing AI vs. Human Decisions:
+  - AI_SUGGESTION_GENERATED : Vertex AI (Gemini 1.5) outputs damage score/classification.
+  - HUMAN_OVERRIDE          : Human appraiser overrides or adjusts repair hours/rating.
+
+
+4. LOG STREAM RETENTION MATRIX
+--------------------------------------------------------------------------------
+STREAM CLASSIFICATION            STORAGE ASSET                   RETENTION   DISPOSAL
+-------------------------------  ------------------------------  ----------  ----------
+DC-09 Security & Audit Logs      appraiso-audit-logs-${env}      365 Days    Bucket Lock
+DC-11 Application Audit Events   dbo.AppraisoAuditEvents         6 Years     sp_Appraiso
+DC-10 Operational Logs (stdout)  _Default Cloud Logging Bucket   30 Days     Auto TTL
+
+
+5. CIS 3.14 AUDIT CHECKLIST & VERIFICATION MATRIX
+--------------------------------------------------------------------------------
+CHECK-ID      CHECK SCENARIO                               RESULT   STATUS
+------------  -------------------------------------------  -------  -----------
+CHECK-LOG-01  GCS Data Access Audit Config Enabled         TRUE     COMPLIANT
+CHECK-LOG-02  Secret Manager Data Access Config Enabled    TRUE     COMPLIANT
+CHECK-LOG-03  Cloud SQL Data Access Config Enabled         TRUE     COMPLIANT
+CHECK-LOG-04  Central Compliance Log Bucket (365d)         TRUE     COMPLIANT
+CHECK-LOG-05  Aggregated Compliance Log Sink Active        TRUE     COMPLIANT
+CHECK-LOG-06  Long-Term GCS Archive Log Sink Active        TRUE     COMPLIANT
+CHECK-LOG-07  dbo.AppraisoAuditEvents Schema Defined       TRUE     COMPLIANT
+CHECK-LOG-08  Immutability Trigger Active (UPDATE/DELETE)  TRUE     COMPLIANT
+CHECK-LOG-09  AI vs Human Actions Distinguishable          TRUE     COMPLIANT
+CHECK-LOG-10  Secrets Logging Strictly Prohibited          TRUE     COMPLIANT
+
+================================================================================
+END OF SPECIFICATION REPORT - CIS SAFEGUARD 3.14 SENSITIVE DATA ACCESS LOGGING
+================================================================================

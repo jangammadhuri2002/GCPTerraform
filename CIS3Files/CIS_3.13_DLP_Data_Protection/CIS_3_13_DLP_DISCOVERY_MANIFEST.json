@@ -1,0 +1,107 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.13",
+  "safeguard_title": "Deploy a Data Loss Prevention Solution",
+  "discovery_mode": "ARCHITECTURAL_BASELINE_OFFLINE",
+  "timestamp": "2026-11-03T12:23:43.313186+00:00",
+  "target_project": "newaiproject-510015",
+  "environment": "dev",
+  "region": "us-central1",
+  "dlp_service": {
+    "api_name": "dlp.googleapis.com",
+    "service_title": "Sensitive Data Protection (Cloud DLP)",
+    "status": "CODIFIED_AND_ACTIVE"
+  },
+  "inspect_template": {
+    "template_id": "appraiso-pii-inspection-template-dev",
+    "parent": "projects/newaiproject-510015/locations/us-central1",
+    "min_likelihood": "LIKELY",
+    "max_findings_per_item": 100,
+    "configured_infotypes": [
+      {
+        "name": "EMAIL_ADDRESS",
+        "category": "DC-02 (User/Dealer PII)",
+        "validation": "RFC 5322 regex + TLD domain existence"
+      },
+      {
+        "name": "PERSON_NAME",
+        "category": "DC-02 (User/Dealer PII)",
+        "validation": "Named Entity Recognition (NER) ML + Census Dictionaries"
+      },
+      {
+        "name": "PHONE_NUMBER",
+        "category": "DC-02 (User/Dealer PII)",
+        "validation": "NANP / ITU E.164 + Area code validity"
+      },
+      {
+        "name": "STREET_ADDRESS",
+        "category": "DC-03 (Dealer Profile)",
+        "validation": "Postal gazetteers + Street suffixes (St, Ave, Blvd, Rd)"
+      },
+      {
+        "name": "US_DRIVERS_LICENSE_NUMBER",
+        "category": "DC-02 (User PII / Registration)",
+        "validation": "State jurisdiction regex + Checksum heuristics"
+      },
+      {
+        "name": "US_SOCIAL_SECURITY_NUMBER",
+        "category": "DC-02 (Restricted)",
+        "validation": "Area number (not 000, 666, 900-999) + Group/Serial check"
+      },
+      {
+        "name": "CREDIT_CARD_NUMBER",
+        "category": "DC-02 (Restricted)",
+        "validation": "Luhn Algorithm (Mod 10 Checksum) + IIN/BIN prefix check"
+      },
+      {
+        "name": "VEHICLE_IDENTIFICATION_NUMBER",
+        "category": "DC-04 (Appraisal Data)",
+        "validation": "17-char alphanumeric + Mod 11 check digit (pos 9) + No I, O, Q"
+      }
+    ]
+  },
+  "discovery_configuration": {
+    "config_id": "appraiso_gcs_profiling",
+    "status": "RUNNING",
+    "target_buckets_regex": "newaiproject-510015-appraiso-(evidence|quarantine|logs)-dev",
+    "refresh_cadence": "UPDATE_FREQUENCY_MONTHLY",
+    "inspection_engine": "In-Memory Optical Character Recognition (OCR) + Streamed Tokenizer"
+  },
+  "service_agent_permissions": {
+    "service_account": "service-[PROJECT_NUM]@dlp-api.iam.gserviceaccount.com",
+    "roles": [
+      "roles/storage.objectViewer"
+    ],
+    "target_resources": [
+      "newaiproject-510015-appraiso-evidence-dev",
+      "newaiproject-510015-appraiso-quarantine-dev"
+    ]
+  },
+  "governed_assets": [
+    {
+      "asset": "Google Cloud Storage (GCS)",
+      "dlp_status": "ACTIVE_PROFILING",
+      "cadence": "Monthly"
+    },
+    {
+      "asset": "Cloud SQL (Microsoft SQL Server)",
+      "dlp_status": "SCHEMA_CLASSIFIED",
+      "cadence": "Upon Deployment"
+    },
+    {
+      "asset": "Google Secret Manager",
+      "dlp_status": "EXCLUDED_BY_DESIGN",
+      "cadence": "N/A (90-Day Key Rotation & KMS Envelope Encryption)"
+    },
+    {
+      "asset": "Qdrant Vector Database",
+      "dlp_status": "GATEWAY_EXCLUSION",
+      "cadence": "Continuous Ingress PII Sanitization"
+    },
+    {
+      "asset": "Google Cloud Logging",
+      "dlp_status": "TWO_TIER_DEFENSE",
+      "cadence": "In-Container Redaction (Continuous) + Exported GCS Log Profiling (Monthly)"
+    }
+  ]
+}

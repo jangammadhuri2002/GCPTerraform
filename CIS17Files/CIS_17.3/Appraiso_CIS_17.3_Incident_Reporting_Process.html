@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appraiso CIS 17.3 — Incident Reporting Process</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 40px; color: #222; }
+  h1   { color: #003366; border-bottom: 2px solid #003366; padding-bottom:4px; }
+  h2   { color: #007373; }
+  h3   { color: #003366; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 24px; font-size: 12px; }
+  th   { background: #003366; color: #fff; padding: 6px 8px; text-align: left; }
+  td   { padding: 5px 8px; border: 1px solid #ccc; }
+  tr.even td { background: #f5f5f5; }
+  tr.odd  td { background: #fff; }
+  td.pass  { color: #007000; font-weight: bold; }
+  .meta-table td:first-child { font-weight: bold; background: #f0f4f8; width: 200px; }
+  .cover { background: #003366; color: #fff; padding: 32px; border-radius: 6px; margin-bottom: 32px; }
+  .cover h1 { color: #fff; border-bottom: 1px solid #4488aa; }
+  .cover p  { margin: 4px 0; }
+  footer { margin-top: 40px; font-size: 11px; color: #666; border-top: 1px solid #ccc; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>CIS 17.3 — Incident Reporting Process</h1>
+  <p>Appraiso Vehicle Appraisal SaaS Platform | GCP Security Compliance</p>
+  <p><strong>Policy ID:</strong> POL-SEC-CIS-17.3 &nbsp;|&nbsp;
+     <strong>CIS:</strong> CIS Controls v8 — 17.3 (IG1) &nbsp;|&nbsp;
+     <strong>Effective:</strong> November 18, 2026</p>
+  <p><strong>Owner:</strong> Head of Cloud Security &nbsp;|&nbsp;
+     <strong>Approver:</strong> MSXI Data Governance Officer</p>
+  <p><strong>Generated:</strong> 2026-11-23T13:53:03Z</p>
+</div>
+
+<h1>1. Control Summary</h1>
+<p>CIS Control 17.3 (IG1) requires a documented enterprise process for incident reporting.
+Appraiso operates on GCP (<code>newaiproject-510015</code>) and processes Restricted PII under
+GDPR-adjacent, India DPDP Act, and TISAX obligations. All workforce members must report
+suspected incidents using the channels and timeframes defined in this document.</p>
+
+<h1>2. Reporting Channels</h1>
+<table class="meta-table">
+<tr><td>Primary (Tier 1 &amp; 2)</td><td>Microsoft Teams — #security-incidents (Appraiso MSXI workspace)</td></tr>
+<tr><td>Backup</td><td>Email: security@appraiso.msxi.com</td></tr>
+<tr><td>Emergency</td><td>Direct call: IR Lead → MSXI Data Governance Officer</td></tr>
+<tr><td>Regulatory (GDPR/DPDP)</td><td>MSXI Legal → Supervisory Authority within 72 hours</td></tr>
+<tr><td>TISAX</td><td>TISAX Assessment Body within breach SLA</td></tr>
+</table>
+
+<h1>3. Reporting Timeframes</h1>
+<table>
+<thead><tr><th>Severity</th><th>Trigger</th><th>Report By</th><th>Escalation</th></tr></thead>
+<tbody>
+<tr><td>Critical (Tier 1)</td><td>Active breach / confirmed exfiltration</td><td>&lt; 1 hour</td><td>IR Lead + MSXI DGO immediately</td></tr>
+<tr class="even"><td>High (Tier 2)</td><td>Unauthorized access / service disruption</td><td>&lt; 4 hours</td><td>IR Lead within SLA</td></tr>
+<tr><td>Medium (Tier 3)</td><td>Suspicious activity / policy violation</td><td>&lt; 24 hours</td><td>IR Lead at next standup</td></tr>
+<tr class="even"><td>Low</td><td>Informational anomaly / false positive</td><td>&lt; 72 hours</td><td>JIRA Security board</td></tr>
+</tbody>
+</table>
+
+<h1>4. Incident Reporting Procedure Matrix</h1>
+<table><thead><tr><th>Incident_Type</th><th>Severity_Level</th><th>Reporting_Channel</th><th>Reporting_Timeframe</th><th>Mandatory_Escalation_To</th><th>Regulatory_Notification_Required</th><th>Appraiso_Asset_Involved</th><th>Notes</th></tr></thead><tbody><tr class='even'><td>Unauthorized GCP Console Access</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead (Head of Cloud Security) + MSXI Data Governance Officer</td><td>Yes — GDPR-adjacent 72hr clock if PII accessed; TISAX if OEM data</td><td>GCP IAM / Cloud Console (newaiproject-510015 / NPD / QA / PROD)</td><td>Tag @IR-Lead in Teams immediately; GCP Admin Activity audit log is primary evidence source; suspend suspect principal pending review</td></tr>
+<tr class='odd'><td>Cloud SQL PII Data Export Anomaly</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead + MSXI Data Governance Officer + MSXI Legal</td><td>Yes — mandatory GDPR-adjacent notification within 72hrs if Restricted PII exfiltrated; DPDP Act if India data subjects</td><td>Cloud SQL MS SQL Server (appraiso-db) — all environments</td><td>Preserve Cloud SQL audit log immediately; do NOT modify DB until IR Lead approves; isolate DB if exfiltration confirmed</td></tr>
+<tr class='even'><td>Firebase Auth Brute Force or Token Theft</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead + MSXI Data Governance Officer if accounts compromised</td><td>Yes — if account takeover confirmed affecting PII; GDPR-adjacent</td><td>Firebase Authentication (Appraiso user auth tenant)</td><td>Block affected UIDs via Firebase Admin SDK; preserve Firebase Auth log export before reset; report count of affected accounts</td></tr>
+<tr class='odd'><td>Qdrant VM Malware or Compromise</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead + Lead DevOps Engineer + MSXI Data Governance Officer</td><td>Yes — if vector embeddings of PII documents exfiltrated</td><td>Qdrant Vector DB VM (NPD: qdrant-npd / QA: qdrant-qa / PRD: qdrant-prd)</td><td>Isolate VM immediately — revoke external firewall rules; snapshot disk before containment; do NOT reboot — preserve memory forensics</td></tr>
+<tr class='even'><td>WIF Token Abuse or Exfiltration</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead + Lead DevOps Engineer</td><td>Possible — if token used to access PII-containing GCP resources</td><td>Workload Identity Pool: appraiso-msxi-wif; GitHub Actions (SnehaMadhuriJangam/appraisoterraform)</td><td>Immediately disable WIF pool binding for affected repo; revoke all issued tokens; check Cloud Logging for downstream API calls made with token</td></tr>
+<tr class='odd'><td>Secret Manager Unauthorized Access</td><td>Critical (Tier 1)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 1 hour of detection</td><td>IR Lead + MSXI Data Governance Officer</td><td>Yes — if secret contained credentials giving access to PII data stores</td><td>GCP Secret Manager (projects/newaiproject-510015/secrets/*)</td><td>Rotate ALL secrets in affected project immediately; audit which services used exposed secret version; check for downstream API calls</td></tr>
+<tr class='even'><td>Cloud Run Service Disruption</td><td>High (Tier 2)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 4 hours of detection</td><td>IR Lead + Lead DevOps Engineer</td><td>No — unless disruption caused by security incident exposing PII</td><td>appraiso-backend-api Cloud Run service (all environments)</td><td>Check Cloud Run logs for crash cause; rollback to last known good image if security-related; escalate to Critical if disruption caused by attack</td></tr>
+<tr class='odd'><td>GCS Evidence Bucket Deletion or Modification</td><td>High (Tier 2)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 4 hours of detection</td><td>IR Lead + MSXI Data Governance Officer</td><td>Possible — if compliance evidence deleted prior to audit; TISAX impact</td><td>GCS buckets: gs://appraiso-npd-evidence / gs://appraiso-qa-evidence / gs://appraiso-prd-evidence</td><td>Check Object Versioning for recovery; preserve audit log of delete operation; notify Head of Cloud Security and legal if pre-audit tampering suspected</td></tr>
+<tr class='even'><td>DLP Policy Violation</td><td>High (Tier 2)</td><td>Teams #security-incidents + Email security@appraiso.msxi.com</td><td>< 4 hours of detection</td><td>IR Lead + MSXI Data Governance Officer</td><td>Yes — if Restricted PII found in unauthorized location; GDPR-adjacent; DPDP Act</td><td>Cloud DLP inspection jobs; all GCS buckets; Cloud Logging</td><td>Quarantine affected GCS object immediately; identify originating process; assess whether PII was accessible to unauthorized parties</td></tr>
+</tbody></table>
+
+<h1>5. Auditor Evidence Summary</h1>
+<table><thead><tr><th>﻿"Timestamp_UTC"</th><th>CIS_Requirement</th><th>Evidence_Category</th><th>Control_Check</th><th>Source_File</th><th>Verification_Status</th><th>Auditor_Proof_Details</th></tr></thead><tbody><tr class='even'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Policy Documentation</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md exists in CIS_17.3 folder</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md</td><td class='pass'>PASS</td><td>Policy file found at D:\appraiso-demo\CIS17Files\CIS_17.3\APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md; size 13965 bytes</td></tr>
+<tr class='odd'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Policy Documentation</td><td>Policy contains document ID POL-SEC-CIS-17.3</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md</td><td class='pass'>PASS</td><td>POL-SEC-CIS-17.3 identifier found in policy document</td></tr>
+<tr class='even'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Incident Classification</td><td>Policy defines Appraiso-specific reportable event types (Cloud SQL, Firebase, WIF, Secret Manager, Qdrant, Cloud Run)</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md</td><td class='pass'>PASS</td><td>All 6 Appraiso asset types referenced: Cloud SQL, Firebase, WIF, Secret Manager, Qdrant, Cloud Run</td></tr>
+<tr class='odd'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Reporting Channels</td><td>Primary (Teams #security-incidents), backup (email security@appraiso.msxi.com), and emergency (IR Lead direct) channels defined</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md</td><td class='pass'>PASS</td><td>Teams channel: True | Email: True | IR Lead direct: True</td></tr>
+<tr class='even'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Reporting Timeframes</td><td>Severity-based timeframes defined: Critical <1hr, High <4hr, Medium <24hr</td><td>APPRAISO_INCIDENT_REPORTING_PROCESS_POLICY.md</td><td class='pass'>PASS</td><td>1-hour window: True | 4-hour window: True | 24-hour window: True</td></tr>
+<tr class='odd'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Procedure Matrix</td><td>CIS_17_3_INCIDENT_REPORTING_PROCEDURE_MATRIX.csv exists with >= 9 incident type rows</td><td>CIS_17_3_INCIDENT_REPORTING_PROCEDURE_MATRIX.csv</td><td class='pass'>PASS</td><td>Matrix found; 9 data rows</td></tr>
+<tr class='even'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Employee Template</td><td>INCIDENT_REPORT_SUBMISSION_TEMPLATE.md exists in templates/ with all required fields</td><td>templates/INCIDENT_REPORT_SUBMISSION_TEMPLATE.md</td><td class='pass'>PASS</td><td>Template found; required fields present: True</td></tr>
+<tr class='odd'><td>2026-11-18T14:39:00Z</td><td>CIS 17.3 IG1</td><td>Annual Review</td><td>ANNUAL_REVIEW_RECORD.md exists with Cycle 1 (November 18 2026) and next review (November 2027)</td><td>ANNUAL_REVIEW_RECORD.md</td><td class='pass'>PASS</td><td>Review record found; Nov 2026 baseline: True; next review Nov 2027: True</td></tr>
+</tbody></table>
+
+<h1>6. Mandatory MSXI DGO Escalation Triggers</h1>
+<ul>
+  <li>Any incident involving Restricted PII (vehicle owner data, appraisal financial records)</li>
+  <li>Any incident affecting EU-domiciled data subjects (GDPR-adjacent 72-hour notification)</li>
+  <li>Any incident affecting India-domiciled data subjects (DPDP Act obligations)</li>
+  <li>Any incident impacting TISAX certification scope (automotive OEM confidential data)</li>
+  <li>Any incident involving Secret Manager credentials used by unauthorized party</li>
+  <li>Any incident where Cloud SQL data was accessed/copied by unauthorized principal</li>
+</ul>
+
+<footer>
+  <strong>POL-SEC-CIS-17.3</strong> | Appraiso by MSX International (MSXI) | Generated: 2026-11-23T13:53:03Z |
+  Next Review: November 2027 | Storage: gs://appraiso-prd-evidence/cis17/17.3/
+</footer>
+</body>
+</html>

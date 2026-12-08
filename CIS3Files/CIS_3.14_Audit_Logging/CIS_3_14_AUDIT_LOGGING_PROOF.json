@@ -1,0 +1,61 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.14",
+  "safeguard_title": "Log Sensitive Data Access",
+  "verification_timestamp": "2026-11-03T16:48:03.815034+00:00",
+  "evaluation_environment": "Baseline / Local DEV Config (newaiproject-510015)",
+  "overall_status": "COMPLIANT",
+  "compliance_score_percent": 100.0,
+  "total_evaluated_components": 3,
+  "compliant_components": 3,
+  "components": [
+    {
+      "component": "Infrastructure Cloud Audit Logs (Layer 1)",
+      "safeguard_ref": "CIS 3.14 Cloud Service Data Access Logging",
+      "status": "COMPLIANT",
+      "checks": {
+        "gcs_audit_config_data_read_write": true,
+        "secret_manager_audit_config_data_access": true,
+        "cloud_sql_admin_audit_config_data_access": true,
+        "compliance_log_bucket_declared": true,
+        "retention_365_days_enforced": true,
+        "locked_retention_policy_supported": true,
+        "aggregated_security_sink_active": true,
+        "sink_unique_writer_identity": true,
+        "data_access_logs_routed_to_compliance_sink": true,
+        "gcs_long_term_dlp_archive_sink_active": true
+      },
+      "mechanism": "Google Cloud Audit Logs (Storage, Secrets, SQL) + 365-Day Central Locked Sink"
+    },
+    {
+      "component": "Application-Level Audit Ledger (Layer 2)",
+      "safeguard_ref": "CIS 3.14 Immutable Business & Compliance Ledger",
+      "status": "COMPLIANT",
+      "checks": {
+        "appraiso_audit_events_table_declared": true,
+        "all_6_cis_mandatory_fields_present": true,
+        "anti_tampering_trigger_active": true,
+        "updates_and_deletes_forbidden": true,
+        "sensitive_read_change_delete_audited": true,
+        "signed_url_issuance_audited": true,
+        "ai_suggestion_vs_human_override_distinguished": true,
+        "plaintext_secrets_prohibited_in_summary": true
+      },
+      "mechanism": "Microsoft SQL Server Immutable Table dbo.AppraisoAuditEvents with INSTEAD OF Trigger"
+    },
+    {
+      "component": "Master Classified Log Streams Matrix",
+      "safeguard_ref": "CIS 3.14 Log Inventory & Classification Standard",
+      "status": "COMPLIANT",
+      "checks": {
+        "total_log_streams_cataloged": 13,
+        "dc_09_security_and_audit_logs_mapped": true,
+        "dc_10_system_traces_mapped": true,
+        "dc_11_application_audit_ledger_mapped": true,
+        "data_access_log_streams_cataloged": true,
+        "tamper_resistance_and_retention_documented": true
+      },
+      "mechanism": "Comprehensive Catalog across DEV, NPD, QA, PROD in CIS_3_LOGS_CLASSIFIED_MATRIX.csv"
+    }
+  ]
+}

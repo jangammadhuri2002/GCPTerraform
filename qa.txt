@@ -1,0 +1,22 @@
+Bucket Name - extensions - purpose 
+
+action-item-narratives-qa - img, doc extensions - store files under actionitems
+appraiso-msxi-eu-archive-bucket-qa - ignore
+appraiso-qa-cloud-sql-data-01-10-2026 -ignore
+appraiso_audit_reports_qa - img extensions -logos for a program
+appraiso_qa_reference_documents - doc extensions - guided doc of a specified program
+audit_signed_bucket_qa - pdf, image extensions - storing digital signatures and report for an audit
+daf_documents_qa - poc - pdfs - guided doc of DAF program
+ford_italy_documents_qa - poc- pdfs - guided doc of ford italy
+pre_audit_document_zone_files_qa - all extensions - audit files that are under doc zone
+qa_qdrantbackupfiles - ignore
+qdrant-migration-bucket-qa  - ignore
+run-sources-smart-audit-engine-qa-us-east1 - ignore
+smart-audit-engine-dev-sql-backup-files - ignore
+smart-audit-engine-qa-daisy-bkt-europe-west3 - ignore
+smart-audit-multimedia-qa - 'Poc & R1 - all extensiosn - evidences under zone based instructions
+smart-audit-qa-sqlfiles-export - ignore
+smart-audit-report-qa - reports - pdfs- report of audits
+sql-server-audit-files-qa  - ignore
+test_new_qa - ignore
+volvo_documents_qa- pdfs - poc- guided doc under volvo

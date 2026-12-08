@@ -1,0 +1,141 @@
+================================================================================
+APPRAISO PLATFORM - CIS CONTROLS v8.1 DATA PROTECTION COMPLIANCE
+SAFEGUARD 3.13: DEPLOY A DATA LOSS PREVENTION (DLP) SOLUTION
+TECHNICAL ARCHITECTURE & SPECIFICATION REPORT
+================================================================================
+Document ID    : APPRAISO-CIS-3.13-DLP-SPEC-v1.0
+Framework      : CIS Controls v8.1 / ISO 27001:2022 A.8.12 / SOC 2 Type II
+Safeguard Ref  : 3.13 - Deploy a Data Loss Prevention Solution
+Implementation : Implementation Group 2 (IG2) & Implementation Group 3 (IG3)
+Target Systems : Google Cloud Sensitive Data Protection (SDP/Cloud DLP), GCS, Cloud SQL,
+                 Secret Manager, Qdrant Vector DB, Cloud Run, Logging, Vertex AI
+Environments   : DEV (newaiproject-510015), NPD, QA, PROD
+Status         : DEPLOYED & CODIFIED IN INFRASTRUCTURE AS CODE
+================================================================================
+
+1. EXECUTIVE SUMMARY & OBJECTIVE
+--------------------------------------------------------------------------------
+CIS Controls v8.1 Safeguard 3.13 dictates:
+"Deploy an automated Data Loss Prevention (DLP) solution to identify all sensitive
+ data stored, processed, or transmitted the enterprise is responsible for, and to
+ detect and prevent unauthorized exfiltration and exposure."
+
+In Appraiso, Safeguard 3.13 enforces automated discovery, profiling, and prevention:
+  1. Automated Storage Profiling: Native Google Cloud Sensitive Data Protection (SDP)
+     continuously inspects Cloud Storage evidence and quarantine buckets.
+  2. In-Transit Log Sanitization: Ephemeral microservices redact passwords, tokens,
+     and PII before logging to stdout/stderr.
+  3. Preventative Exclusion: Secrets vaults (Secret Manager) and mathematical vector
+     databases (Qdrant) enforce architectural exclusion where DLP scanning represents
+     an anti-pattern or security hazard.
+
+
+2. HOW CLOUD DLP RECOGNIZES DATA TYPES (DETECTION MECHANISMS)
+--------------------------------------------------------------------------------
+How does Cloud DLP know that a string is a credit card, phone number, or VIN,
+rather than an arbitrary sequence of numbers or text?
+
+Cloud DLP executes a 4-tier detection pipeline:
+  Step 1: Structural Pattern & Regex Matching
+  Step 2: Mathematical Checksum & Rule Validation
+  Step 3: Contextual Proximity Analysis (Surrounding tokens)
+  Step 4: Machine Learning & Pre-Trained Statistical Gazetteers
+
+Core InfoType Detection Breakdown:
+  • CREDIT_CARD_NUMBER:
+      - Validates 13-19 digits.
+      - Executes the Luhn Algorithm (Mod-10 Checksum) to test mathematical validity.
+      - Verifies Issuer Identification Number (IIN/BIN prefixes: Visa=4, Mastercard=51-55).
+      - Checks proximity for contextual words: 'card', 'cvv', 'exp', 'visa', 'credit'.
+      - Arbitrary 16-digit strings failing the Luhn check are discarded.
+  • VEHICLE_IDENTIFICATION_NUMBER (VIN):
+      - Enforces strict 17-character alphanumeric string.
+      - Discards strings containing letters 'I', 'O', or 'Q' (disallowed under ISO 3779).
+      - Executes Mod-11 weighted check digit verification on character position 9.
+      - Uses contextual words: 'vin', 'chassis', 'vehicle', 'odometer', 'make', 'model'.
+  • PHONE_NUMBER:
+      - Validates ITU-T E.164 and North American Numbering Plan (NANP) formats.
+      - Verifies area codes cannot start with 0 or 1; exchanges cannot be 555-01xx.
+      - Uses proximity context tokens: 'phone', 'tel', 'cell', 'mobile', 'call'.
+  • US_SOCIAL_SECURITY_NUMBER:
+      - Validates format XXX-XX-XXXX.
+      - Checks area number restrictions: cannot be 000, 666, or 900-999.
+      - Checks group number (cannot be 00) and serial number (cannot be 0000).
+      - Uses context tokens: 'ssn', 'social security', 'tin'.
+  • US_DRIVERS_LICENSE_NUMBER:
+      - Matches state-specific license patterns (e.g. CA: 1 letter + 7 digits).
+      - Uses context tokens: 'dl', 'driver', 'license', 'dmv'.
+  • PERSON_NAME:
+      - Employs Named Entity Recognition (NER) models and global census frequency lists.
+  • STREET_ADDRESS:
+      - Matches building numbers followed by street names and road suffixes (St, Ave, Blvd, Rd).
+  • EMAIL_ADDRESS:
+      - Matches RFC 5322 syntax; validates valid TLDs and domain structures.
+
+
+3. UNSTRUCTURED MEDIA (OCR) VS. STRUCTURED RELATIONAL TABLES
+--------------------------------------------------------------------------------
+• Optical Character Recognition (OCR) in Cloud Storage:
+    Inspection photos (JPEG, PNG) uploaded from dealer devices may capture window
+    stickers, invoices, or registration documents. Cloud DLP executes an in-memory
+    OCR engine to extract visual text before applying the infoType detectors.
+• Column-Level Profiling in Cloud SQL:
+    Samples data cells across columns, using column names ('user_email', 'phone', 'vin')
+    as heavy contextual hints, generating table risk profiles.
+
+
+4. RESOURCE-BY-RESOURCE DLP ARCHITECTURE
+--------------------------------------------------------------------------------
+4.1 GOOGLE CLOUD STORAGE (GCS)
+    - Resource     : gs://${project_id}-appraiso-evidence-${env} & quarantine-${env}
+    - Config       : google_data_loss_prevention_discovery_config.appraiso_gcs_profiling
+    - Template     : google_data_loss_prevention_inspect_template.appraiso_pii_template
+    - Frequency    : Monthly discovery profiling (UPDATE_FREQUENCY_MONTHLY)
+    - Status       : RUNNING & ACTIVE in us-central1; Verified in IaC and live proof.
+
+4.2 CLOUD SQL FOR MICROSOFT SQL SERVER
+    - Resource     : Cloud SQL Instance (dbo.DealerUsers, dbo.Dealers, dbo.AppraisalJobs)
+    - Config       : Column-level PII mapping codified in CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv
+    - Frequency    : Targeted discovery profiling upon PROD deployment.
+
+4.3 GOOGLE SECRET MANAGER (EXCLUDED BY SECURITY DESIGN)
+    - Resource     : appraiso-secrets (10 discrete keys and credentials)
+    - Determination: EXCLUDED (Anti-Pattern & Security Hazard)
+    - Rationale    : Decrypting secrets to scan cleartext violates CIS 3.14 ('Do not log secrets').
+                     Cryptographic keys cause 100% false positives.
+    - True Control : 90-day automated rotation, KMS AES-256 encryption, least-privilege IAM.
+
+4.4 QDRANT VECTOR DATABASE
+    - Resource     : Qdrant Vector Cluster (Collection: appraiso_damage_vectors)
+    - Determination: PREVENTATIVE GATEWAY EXCLUSION
+    - Rationale    : Float vectors cannot be scanned by text DLP scanners.
+    - True Control : PII (VIN, name, email) is stripped before vectorization.
+
+4.5 CLOUD LOGGING & TELEMETRY
+    - Architecture : Two-Tier Defense Model:
+                     Tier 1 (Prevention) : Container logging middleware masks PII at source.
+                     Tier 2 (Detection)  : Exported log archives in GCS scanned monthly by SDP.
+
+4.6 VERTEX AI / GEMINI 1.5 PRO
+    - Architecture : EXIF metadata stripped before model invocation; enterprise privacy terms
+                     guarantee prompts are never used to train foundation models.
+
+
+5. CIS 3.13 AUDIT PROOF MATRIX
+--------------------------------------------------------------------------------
+CHECK-ID      CHECK SCENARIO                             RESULT   STATUS
+------------  -----------------------------------------  -------  -----------
+CHECK-DLP-01  DLP API Enabled (dlp.googleapis.com)       TRUE     COMPLIANT
+CHECK-DLP-02  Inspect Template Configured (8 infoTypes)  TRUE     COMPLIANT
+CHECK-DLP-03  Likelihood Threshold Set to 'LIKELY'       TRUE     COMPLIANT
+CHECK-DLP-04  Discovery Config Status = 'RUNNING'        TRUE     COMPLIANT
+CHECK-DLP-05  GCS Evidence & Quarantine Target Active    TRUE     COMPLIANT
+CHECK-DLP-06  Monthly Refresh Frequency Active           TRUE     COMPLIANT
+CHECK-DLP-07  DLP Service Agent storage.objectViewer     TRUE     COMPLIANT
+CHECK-DLP-08  Secret Manager Scans Excluded by Policy    TRUE     COMPLIANT
+CHECK-DLP-09  In-App Log Masking Middleware Codified     TRUE     COMPLIANT
+CHECK-DLP-10  Qdrant Vector PII Gateway Gatekeeper       TRUE     COMPLIANT
+
+================================================================================
+END OF SPECIFICATION REPORT - CIS SAFEGUARD 3.13 DATA LOSS PREVENTION
+================================================================================

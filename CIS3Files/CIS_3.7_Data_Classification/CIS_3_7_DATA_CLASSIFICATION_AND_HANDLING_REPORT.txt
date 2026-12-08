@@ -1,0 +1,199 @@
+================================================================================
+APPRAISO CIS CONTROLS v8.1 - SAFEGUARD 3.7 (DATA CLASSIFICATION SCHEME)
+DATA CLASSIFICATION TAXONOMY, COMPONENT MAPPING & HANDLING SPECIFICATION
+================================================================================
+Document Reference    : APPRAISO-CIS-3.7-CLASSIFICATION-SCHEME-001
+Applicable Controls   : CIS 3.1, CIS 3.2, CIS 3.3, CIS 3.4, CIS 3.5, CIS 3.7,
+                        CIS 3.8, CIS 3.10, CIS 3.11, CIS 3.13, CIS 3.14
+Target Environments   : DEV (newaiproject-510015)
+                        NPD (smart-audit-engine-npd)
+                        QA  (smart-audit-engine-qa)
+                        PROD (smart-audit-engine-prd)
+Scope                 : Master 4-Tier Taxonomy, 15 Categories, 5 Handling Controls,
+                        Terraform Labeling Standard, and Annual Review Schedule
+Status                : AUDIT READY & COMPLIANCE VALIDATED
+================================================================================
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & MSXI CLASSIFICATION TAXONOMY
+--------------------------------------------------------------------------------
+CIS Safeguard 3.7 explicitly mandates:
+  "Establish and Maintain a Data Classification Scheme:
+   Define/confirm the MSXI classification taxonomy; map each Appraiso data 
+   category and component; associate required encryption, access, retention, 
+   logging and sharing controls; review annually."
+
+In accordance with corporate governance established in the MSXI Appraiso Data 
+Classification Register v1.2, all digital assets within the Appraiso platform 
+are classified under a formal 4-Tier Classification Scheme:
+
++----------------------------------------------------------------------------------------------------+
+|                               THE 4 MSXI CLASSIFICATION TIERS                                      |
+|                                                                                                    |
+|  TIER 1: RESTRICTED   --> Passwords, API Keys, and Personal Customer/User Info (PII).              |
+|                           Impact: Severe legal penalties, data breach liability, credential theft. |
+|                                                                                                    |
+|  TIER 2: CONFIDENTIAL --> Car Appraisal Photos, Damage Metadata, AI Findings, and Vectors.        |
+|                           Impact: Loss of proprietary vehicle inspection data and OEM trust.       |
+|                                                                                                    |
+|  TIER 3: INTERNAL     --> Application Debug Logs, Network Traces, Terraform State Files.           |
+|                           Impact: Exposure of internal infrastructure topology and system traces.  |
+|                                                                                                    |
+|  TIER 4: PUBLIC       --> Car Manufacturer (OEM) Logos, Marketing Icons, and Static Web UI Assets. |
+|                           Impact: Zero business or legal impact; intended for public consumption.  |
++----------------------------------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+2. THE 5 MANDATORY DATA HANDLING CONTROLS
+--------------------------------------------------------------------------------
+Every asset assigned a category ID automatically inherits 5 mandatory security controls:
+
+1. ENCRYPTION CONTROL:
+   - At Rest   : All data stored at rest must be encrypted using FIPS 140-2 validated 
+                 AES-256 via Google-Managed Encryption Keys (GMEK) or Cloud KMS.
+   - In Transit: All network data in transit across public or internal networks must 
+                 enforce modern TLS 1.2+ or TLS 1.3 encryption. Unencrypted HTTP is blocked.
+
+2. ACCESS & ISOLATION CONTROL:
+   - Principles: Zero Trust and Least Privilege (CIS 3.3).
+   - Perimeter : All storage buckets enforce Public Access Prevention (PAP = enforced) 
+                 and Uniform Bucket-Level Access (UBLA = true).
+   - Network   : Databases and vector stores reside strictly inside private VPC networks 
+                 with zero public IP addresses (ipv4_enabled = false).
+   - Identity  : Zero project-wide admin roles. Access granted strictly to dedicated 
+                 runtime service accounts (appraiso-backend SA).
+
+3. RETENTION & DISPOSAL CONTROL:
+   - Minimum & Maximum lifecycles codified per category (CIS 3.4 & 3.5).
+   - Disposal achieved via automated GCS object lifecycles (365d/30d), database 
+     cascade purge stored procedures, and vector API drops.
+   - Verifiable storage block erasure enforced; no reliance on key destruction.
+
+4. AUDIT LOGGING CONTROL:
+   - Cloud Audit Data Access logs (DATA_READ, DATA_WRITE) enabled for sensitive services (CIS 3.14).
+   - Cloud Run operational logs filtered through in-app PII masking middleware (***REDACTED***).
+   - Immutable audit table (dbo.AppraisoAuditEvents) protected by SQL anti-tamper triggers.
+
+5. SHARING & DISTRIBUTION CONTROL:
+   - Strict boundaries defined for data egress:
+     * Restricted   : Never shared outside encrypted memory buffers.
+     * Confidential : Shared only with authenticated dealership users via temporary, 
+                      time-limited V4 Pre-Signed URLs (15-min TTL); never public.
+     * Internal     : Limited strictly to DevOps and engineering staff.
+     * Public       : Freely accessible via Global CDN.
+
+--------------------------------------------------------------------------------
+3. MASTER COMPONENT MAPPING TABLE (CATEGORIES DC-01 TO DC-22)
+--------------------------------------------------------------------------------
+Associated CSV Matrix: CIS3Files/CIS_3_7_DATA_CLASSIFICATION_HANDLING_MATRIX.csv
+
+ID     | Data Category Name         | Tier         | Cloud Component    | Storage Resource / Table           | Retention Period
+-------+----------------------------+--------------+--------------------+------------------------------------+------------------
+DC-01  | Appraisal Photo/Video Evid | Confidential | Cloud Storage      | gs://*-evidence-* /appraisal-media | 365 Days
+DC-02  | Dealership Users (PII)     | Restricted   | Cloud SQL (MS SQL) | dbo.DealerUsers, dbo.Users         | Employ + 6 Years
+DC-03  | Dealership Directory       | Confidential | Cloud SQL (MS SQL) | dbo.DealerDetails, dbo.Dealers     | Contract + 6 Yrs
+DC-04  | Appraisal Metadata & Jobs  | Confidential | Cloud SQL (MS SQL) | dbo.AppraisalJobs, dbo.Jobs        | 6 Years (2190d)
+DC-05  | AI Vector Embeddings       | Confidential | Qdrant Vector DB   | qdrant-vm (smart_audit_collection) | 6 Years (Sync DB)
+DC-06  | Markets & Localization     | Internal     | Cloud SQL (MS SQL) | dbo.Markets, dbo.LanguageCodes     | Permanent Config
+DC-07  | AI Analysis & Findings     | Confidential | Cloud SQL (MS SQL) | dbo.AIAnalysisDetails              | 6 Years (2190d)
+DC-08  | Runtime Secrets & Keys     | Restricted   | Secret Manager     | projects/*/secrets/appraiso-*      | 90-Day Rotation
+DC-09  | Certified Audit Reports    | Confidential | Cloud Storage/Logs | gs://*-audit-reports-*             | 6 Years (2190d)
+DC-10  | System Traces & App Logs   | Internal     | Cloud Logging      | _Default Log Bucket                | 30 Days
+DC-11  | Infrastructure State       | Internal     | Cloud Storage      | gs://*-tfstate                     | 30 Days (Noncurr)
+DC-12  | Quarantine Uploads         | Confidential | Cloud Storage      | gs://*-quarantine-*                | 30 Days
+DC-18  | Dealer Network Master      | Confidential | Cloud SQL (MS SQL) | dbo.DealerDetails                  | Contract + 6 Yrs
+DC-21  | OEM Brand Logos            | Public       | Cloud Storage      | gs://*-static-assets-*             | Program Lifetime
+DC-22  | Auditor Staff Directory    | Confidential | Cloud SQL (MS SQL) | dbo.AuditorStaff                   | Employ Duration
+
+--------------------------------------------------------------------------------
+4. INFRASTRUCTURE LABELING STANDARD IN TERRAFORM (IAC ENFORCEMENT)
+--------------------------------------------------------------------------------
+To guarantee that data classification is not merely on paper, every infrastructure 
+resource declared in Terraform strictly enforces metadata labels:
+
+1. Cloud Storage Labels (infra/storage.tf):
+   labels = {
+     environment            = var.environment
+     category_id            = "dc-01"
+     data_class             = "confidential"
+     confidentiality_status = "confidential"
+     public_access          = "no"
+     retention_period       = "365_days"
+     managed_by             = "terraform"
+   }
+
+2. Cloud SQL Labels (infra/sql.tf):
+   user_labels = {
+     environment       = var.environment
+     category_id       = "dc-04"
+     data_class        = "confidential"
+     public_access     = "no"
+     cis_control_scope = "cis-3-data-protection"
+     managed_by        = "terraform"
+   }
+
+3. Secret Manager Labels (infra/secrets.tf):
+   labels = {
+     environment         = var.environment
+     category_id         = "dc-08"
+     classification_tier = "restricted"
+     data_class          = "restricted"
+     cis_control_scope   = "cis-3-data-protection"
+     managed_by          = "terraform"
+   }
+
+Benefits:
+- Auditors can query live GCP assets via CLI/Console and verify classification instantly.
+- Cloud Billing, Security Command Center (SCC), and DLP discovery tools filter resources by tier.
+
+--------------------------------------------------------------------------------
+5. AUTOMATED VERIFICATION VIA SENSITIVE DATA PROTECTION (CLOUD DLP)
+--------------------------------------------------------------------------------
+In accordance with CIS 3.7 and CIS 3.13, classification compliance is continuously 
+verified by Google Sensitive Data Protection (Cloud DLP) declared in infra/dlp.tf:
+
+1. PII Inspect Template (appraiso-pii-inspection-template-${env}):
+   Scans storage buckets monthly across 8 sensitive detector types:
+   - EMAIL_ADDRESS
+   - PERSON_NAME
+   - PHONE_NUMBER
+   - STREET_ADDRESS
+   - US_DRIVERS_LICENSE_NUMBER
+   - US_SOCIAL_SECURITY_NUMBER
+   - CREDIT_CARD_NUMBER
+   - VEHICLE_IDENTIFICATION_NUMBER (VIN)
+
+2. Continuous Discovery Profiling:
+   - Evaluates storage objects in gs://*-evidence-* and gs://*-quarantine-*.
+   - Confirms that uploaded files classified as "Confidential" or "Restricted" 
+     do not contain unmasked credit card or social security numbers.
+   - Raises automated alerts in Cloud Security Command Center if misclassified PII is detected.
+
+--------------------------------------------------------------------------------
+6. ANNUAL REVIEW CADENCE & GOVERNANCE WORKFLOW
+--------------------------------------------------------------------------------
+Requirement: "Review annually and after material architectural changes."
+
+1. Scheduled Annual Review:
+   - Cadence: Annually in Q4 of each fiscal year.
+   - Responsible Roles:
+     * MSXI Information Security Officer (Approver)
+     * Lead Cloud Infrastructure Architect (Custodian)
+     * Data Privacy & Compliance Counsel (Reviewer)
+
+2. Material Change Triggers:
+   The classification scheme must be re-evaluated immediately if:
+   - A new database table or storage repository is provisioned.
+   - A new OEM manufacturer is onboarded with custom inspection criteria.
+   - Regulatory data protection laws (GDPR, CCPA, LGPD) undergo statutory amendments.
+
+3. Review Audit Checklist:
+   [x] Verify all active GCP storage buckets match category IDs and retention rules.
+   [x] Verify Cloud SQL tables conform to classification labels and purge routines.
+   [x] Confirm 0 public access bindings exist (0 allUsers / 0 allAuthenticatedUsers).
+   [x] Validate that Cloud DLP profiling jobs are active and producing zero unhandled alerts.
+   [x] Sign and publish updated Data Classification Register.
+
+================================================================================
+END OF SPECIFICATION - APPRAISO-CIS-3.7-CLASSIFICATION-SCHEME-001
+================================================================================

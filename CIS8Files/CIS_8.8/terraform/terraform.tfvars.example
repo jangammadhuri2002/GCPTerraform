@@ -1,0 +1,5 @@
+# Example Terraform variables for Appraiso CIS 8.8 Command-Line Logging
+project_id        = "smart-audit-engine-prd"
+region            = "us-central1"
+siem_project_id   = "smart-audit-engine-prd"
+pubsub_topic_name = "siem-levelblue-audit-logs"

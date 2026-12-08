@@ -1,0 +1,8 @@
+﻿"Control_ID","Requirement","Target_File","Audit_Status","Auditor_Details"
+"CIS-15.7-SOP-1","Service Provider Decommissioning SOP Established","CIS_15.7/APPRAISO_SERVICE_PROVIDER_DECOMMISSIONING_SOP.md","COMPLIANT","Found formal SOP-SEC-CIS-15.7 establishing 5-phase decommissioning workflow, data return, crypto-shredding, and IAM purge."
+"CIS-15.7-LOG-2","Decommissioning Execution Audit Log Maintained","CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv","COMPLIANT","Log records technical decommissioning execution across legacy PostgreSQL, SMS gateway, and simulated drill."
+"CIS-15.7-DAT-3","Data Return & Destruction Verified","CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv","COMPLIANT","Verifies full data export to GCS archive buckets and vendor certificates of destruction prior to contract closure."
+"CIS-15.7-IAM-4","Logical Access & IAM Revocation Enforced","CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv","COMPLIANT","GCP IAM policy bindings, WIF federation mappings, and VPC peering routes systematically severed."
+"CIS-15.7-SEC-5","API Keys & Credentials Destroyed in Secret Manager","CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv","COMPLIANT","Google Secret Manager secret versions destroyed upon decommissioning to prevent lingering credentials."
+"CIS-15.7-INV-6","Inventory Status Updated Upon Decommissioning","CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv","COMPLIANT","Master CIS 15.1 inventory updated to reflect retired status for departed service providers."
+"CIS-15.7-TMP-7","Standard Decommissioning Checklist Maintained","CIS_15.7/templates/VENDOR_DECOMMISSIONING_CHECKLIST.md","COMPLIANT","Standardized offboarding checklist template available with required sign-off gates."

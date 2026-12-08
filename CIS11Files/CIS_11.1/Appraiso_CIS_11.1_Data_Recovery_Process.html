@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 11.1 - Data Recovery Process (SOP)</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; margin: 0; padding: 32px; background: #f8fafc; }
+  .container { max-width: 1100px; margin: 0 auto; background: #ffffff; padding: 36px 42px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #475569; text-transform: uppercase; }
+  h1 { color: #0f2a4a; margin: 6px 0 4px 0; font-size: 26px; }
+  .subtitle { color: #475569; font-style: italic; margin-bottom: 22px; }
+  h2 { color: #0f2a4a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 28px; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px 0; font-size: 13px; }
+  th { background: #0f2a4a; color: #ffffff; text-align: left; padding: 9px 10px; }
+  td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge-pass { display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  ul { line-height: 1.65; }
+  @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">Appraiso AI Vehicle Audit Platform — Security Governance</div>
+  <h1>CIS 11.1: Enterprise Data Recovery Process (SOP)</h1>
+  <div class="subtitle">CIS Critical Security Controls v8 / v8.1 — Safeguard 11.1 (Implementation Group 1)</div>
+
+  <table>
+    <tr><th style="width:28%;">Document Attribute</th><th>Value</th></tr>
+    <tr><td><strong>Document ID &amp; Version</strong></td><td><code>POL-SEC-CIS-11.1</code> (v1.0.0)</td></tr>
+    <tr><td><strong>Target GCP Scope</strong></td><td>DEV (<code>newaiproject-510015</code>), NPD (<code>smart-audit-engine-npd</code>), QA (<code>smart-audit-engine-qa</code>), PROD (<code>smart-audit-engine-prd</code>)</td></tr>
+    <tr><td><strong>Effective / Next Review</strong></td><td>November 12, 2026 &rarr; Next Annual Review: November 12, 2027</td></tr>
+    <tr><td><strong>Approval Status</strong></td><td><span class="badge-pass">APPROVED &amp; ACTIVE (CYCLE 1 BASELINE)</span></td></tr>
+  </table>
+
+  <h2>1. Tiered Recovery Prioritization (Restore Sequence, RTO &amp; RPO)</h2>
+  <table>
+    <tr><th>Tier</th><th>Order</th><th>Appraiso Systems</th><th>Target RTO</th><th>Target RPO</th><th>Primary Recovery Mechanism</th></tr>
+    <tr><td><strong>Tier 0</strong></td><td>1st</td><td>Secret Manager (DC-08), TF State (DC-11), GitHub IaC</td><td>&lt;= 1 Hour</td><td>0 (Versioned)</td><td>GCS versioned tfstate + Secret Manager versions + Terraform apply</td></tr>
+    <tr><td><strong>Tier 1</strong></td><td>2nd</td><td>Cloud SQL MS SQL (DC-02, 03, 04, 06, 07, 18, 22)</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL 7-day PITR clone or 30-day daily backup restore</td></tr>
+    <tr><td><strong>Tier 1</strong></td><td>3rd</td><td>Cloud Run Backend API (APP-01)</td><td>&lt;= 2 Hours (post-DB)</td><td>0 (Stateless)</td><td>Redeploy verified Artifact Registry digest via GitHub WIF</td></tr>
+    <tr><td><strong>Tier 2</strong></td><td>4th</td><td>Evidence Media (DC-01) &amp; Signed Audit Reports (DC-09)</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours</td><td>GCS Object Versioning + 7-day Soft Delete + isolated copy</td></tr>
+    <tr><td><strong>Tier 2</strong></td><td>5th</td><td>Qdrant Vector DB (DC-05) &amp; SQL Export Buckets</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours</td><td>GCE disk snapshot + Qdrant collection snapshot restore</td></tr>
+    <tr><td><strong>Tier 3</strong></td><td>6th</td><td>OEM Reference Docs, Static Logos (DC-21), Quarantine (DC-12)</td><td>&lt;= 24 Hours</td><td>&lt;= 24-72 Hours</td><td>GCS versioning / soft-delete or authoritative source re-sync</td></tr>
+  </table>
+
+  <h2>2. In-Scope &amp; Out-of-Scope Asset Recovery Matrix</h2>
+  <table>
+    <tr><th>ID</th><th>Asset</th><th>Tier</th><th>Order</th><th>RTO</th><th>RPO</th><th>Backup Mechanism</th><th>Security Controls</th></tr>
+    <tr><td><strong>DC-08</strong></td><td>Appraiso Runtime Secrets &amp; Keys</td><td>Tier 0 - Foundation</td><td>1</td><td>&lt;= 1 Hour</td><td>0 (Versioned)</td><td>Secret Manager automatic replication + version history</td><td>Cloud KMS AES-256 HSM; strict IAM secretAccessor only</td></tr>
+<tr><td><strong>DC-11</strong></td><td>Terraform Remote State Files</td><td>Tier 0 - Foundation</td><td>1</td><td>&lt;= 1 Hour</td><td>0 (Versioned)</td><td>GCS Object Versioning + 7d Soft Delete</td><td>AES-256; UBLA=true; PAP=enforced; restricted to appraiso-deployer SA</td></tr>
+<tr><td><strong>IAC-01</strong></td><td>Terraform IaC &amp; CI/CD Workflows</td><td>Tier 0 - Foundation</td><td>1</td><td>&lt;= 1 Hour</td><td>0 (Git Commit)</td><td>Git distributed version control + branch protection</td><td>GitHub MFA + WIF OIDC repository assertion</td></tr>
+<tr><td><strong>DC-02</strong></td><td>Dealership Users &amp; Identity (PII)</td><td>Tier 1 - Mission Critical</td><td>2</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL Automated Backups + 7-Day PITR</td><td>AES-256 + TDE; Private VPC IP only; SSL ENCRYPTED_ONLY; deletion_protection=true</td></tr>
+<tr><td><strong>DC-03 / DC-18</strong></td><td>Dealer Master Directory</td><td>Tier 1 - Mission Critical</td><td>2</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL Automated Backups + 7-Day PITR</td><td>AES-256 + TDE; Private VPC IP only; SSL ENCRYPTED_ONLY; deletion_protection=true</td></tr>
+<tr><td><strong>DC-04</strong></td><td>Appraisal Metadata &amp; Jobs</td><td>Tier 1 - Mission Critical</td><td>2</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL Automated Backups + 7-Day PITR</td><td>AES-256 + TDE; Private VPC IP only; SSL ENCRYPTED_ONLY; deletion_protection=true</td></tr>
+<tr><td><strong>DC-07</strong></td><td>AI Damage Analysis Details</td><td>Tier 1 - Mission Critical</td><td>2</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL Automated Backups + 7-Day PITR</td><td>AES-256 + TDE; Private VPC IP only; SSL ENCRYPTED_ONLY; deletion_protection=true</td></tr>
+<tr><td><strong>DC-06 / DC-22</strong></td><td>Markets Localization &amp; Auditor Staff</td><td>Tier 1 - Mission Critical</td><td>2</td><td>&lt;= 4 Hours</td><td>&lt;= 15 Minutes</td><td>Cloud SQL Automated Backups + 7-Day PITR</td><td>AES-256 + TDE; Private VPC IP only; SSL ENCRYPTED_ONLY; deletion_protection=true</td></tr>
+<tr><td><strong>APP-01</strong></td><td>Cloud Run Backend API</td><td>Tier 1 - Application Runtime</td><td>3</td><td>&lt;= 2 Hours (post-DB)</td><td>0 (Stateless)</td><td>Artifact Registry container digests + Terraform redeployment</td><td>WIF keyless deploy; least-privilege runtime SA</td></tr>
+<tr><td><strong>DC-01</strong></td><td>Vehicle Photo &amp; Video Evidence + Action Items</td><td>Tier 2 - High Priority</td><td>4</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours (0 for object versions)</td><td>GCS Object Versioning + 7d Soft Delete + Isolated Backup Sync (11.4)</td><td>AES-256; UBLA=true; PAP=enforced; runtime SA lacks delete/admin IAM</td></tr>
+<tr><td><strong>DC-09</strong></td><td>Signed Audit PDF Reports &amp; Signatures</td><td>Tier 2 - High Priority</td><td>4</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours</td><td>GCS Object Versioning + Retention Lock + Isolated Backup Copy</td><td>AES-256; UBLA=true; PAP=enforced; WORM retention lock</td></tr>
+<tr><td><strong>DC-05</strong></td><td>AI Multimodal Vector Embeddings</td><td>Tier 2 - High Priority</td><td>5</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours</td><td>GCE Persistent Disk Snapshot Schedule + Qdrant Collection Snapshot to GCS</td><td>AES-256 disk &amp; GCS; Port 6333 VPC firewall; PAP=enforced on backup bucket</td></tr>
+<tr><td><strong>DC-SQL-BKP</strong></td><td>Cloud SQL Export &amp; Backup Buckets</td><td>Tier 2 - High Priority</td><td>5</td><td>&lt;= 8 Hours</td><td>&lt;= 24 Hours</td><td>GCS Soft Delete + Retention Policy + Isolated Copy</td><td>AES-256; UBLA=true; PAP=enforced; admin-only IAM</td></tr>
+<tr><td><strong>DC-21-DOCS</strong></td><td>OEM Guided Reference Documents</td><td>Tier 3 - Supporting</td><td>6</td><td>&lt;= 24 Hours</td><td>&lt;= 72 Hours</td><td>GCS Object Versioning + 7d Soft Delete + OEM Source Archive</td><td>AES-256; UBLA=true; PAP=enforced</td></tr>
+<tr><td><strong>DC-21</strong></td><td>OEM Brand Logos (Static CDN)</td><td>Tier 3 - Supporting</td><td>6</td><td>&lt;= 24 Hours</td><td>&lt;= 72 Hours</td><td>GCS Soft Delete + Source Repo Copy</td><td>UBLA=true; read-only CDN access; restricted write IAM</td></tr>
+<tr><td><strong>DC-12</strong></td><td>Quarantine Uploads &amp; Malware Intake</td><td>Tier 3 - Supporting</td><td>6</td><td>&lt;= 24 Hours</td><td>&lt;= 24 Hours</td><td>7-Day GCS Soft Delete Policy (within 30-day disposal lifecycle)</td><td>AES-256; UBLA=true; PAP=enforced; write-only intake for runtime SA</td></tr>
+<tr><td><strong>DC-10</strong></td><td>Application Traces &amp; Audit Logs</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>Managed under POL-SEC-CIS-8.1 (_Required 400d Locked + SecOps Archive)</td><td>Immutable locked _Required bucket; separation of duties</td></tr>
+  </table>
+
+  <h2>3. Security Controls on Backup &amp; Recovery Data</h2>
+  <ul>
+    <li><strong>Encryption:</strong> AES-256 at rest (GMEK / Cloud HSM) and TLS 1.2+ / Cloud SQL <code>ENCRYPTED_ONLY</code> in transit.</li>
+    <li><strong>Public Access Prevention:</strong> <code>uniform_bucket_level_access = true</code> and <code>public_access_prevention = "enforced"</code> on all recovery buckets.</li>
+    <li><strong>Separation of Duties:</strong> Runtime SA lacks <code>storage.admin</code>, <code>cloudsql.admin</code>, and snapshot delete permissions.</li>
+    <li><strong>Deletion &amp; Ransomware Safeguards:</strong> Cloud SQL <code>deletion_protection = true</code>; GCS object versioning and 7-day <code>soft_delete_policy</code>.</li>
+    <li><strong>Clean-State Check:</strong> Always restore to an isolated clone predating compromise and validate integrity before cutover.</li>
+  </ul>
+
+  <h2>4. Executive Approval Record (Cycle 1)</h2>
+  <table>
+    <tr><th>Cycle</th><th>Review Date</th><th>Reviewed By</th><th>Approved By</th><th>Status</th></tr>
+    <tr><td>Cycle 1 (Initial)</td><td>November 12, 2026</td><td>Cloud Security Engineering Lead</td><td>Head of Information Security &amp; Compliance</td><td><span class="badge-pass">COMPLIANT &amp; RATIFIED</span></td></tr>
+  </table>
+</div>
+</body>
+</html>

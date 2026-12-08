@@ -1,0 +1,17 @@
+bucket Name - extensions - purpose 
+
+assist-prod-backup-audit-responses - ignore
+audit_signed_bucket_prd - audit reports & digitial signatures - pdfs, img extensions - storing audit reports and digital signature for an audit
+classificationdocuments-prod - ignore
+cloud-ai-platform-bbcb2060-4678-4a38-93fe-57bf255d425f - ignore
+daf_documents_prod - pdf - guided doc of DAF program
+ford_italy_documents_prod - pdf - guided doc of ford italy
+prod-qdrant-backup - ignore
+smart-audit-engine-prd-daisy-bkt-europe-west3 - ignore
+smart-audit-engine-prd-daisy-bkt-us-west1 - ignore
+smart-audit-multimedia-prod - all extensions - stored evidences under a zone based instruction
+smart-audit-prod-sql-backup-bucket - ignore
+smart-audit-prod-sql-files-us - ignore
+smart-audit-report-prod - pdf | excels - used to store audit reports
+testnew_bucket_prod - ignore
+volvo_documents_prod - pdf - guided doc of volvo program

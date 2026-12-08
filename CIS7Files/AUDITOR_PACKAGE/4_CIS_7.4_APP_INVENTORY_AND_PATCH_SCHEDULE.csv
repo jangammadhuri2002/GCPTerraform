@@ -1,0 +1,6 @@
+Asset_ID,Application_Component,Ecosystem_Type,Manifest_File_Location,Automated_Patch_Engine,Automated_Schedule,Testing_Gate,Qdrant_Exclusion_Status,Rollback_Mechanism,Owner
+APP-01,Python Application Packages,pip (Python),requirements.txt,GitHub Dependabot,Weekly (Mondays 04:00 UTC),Automated Trivy CI/CD Scan & Unit Tests,INCLUDED,Git Commit Revert & CI/CD Redeploy,Application Engineer
+APP-02,Cloud Run Container Base Image,docker,Dockerfile,GitHub Dependabot,Weekly (Mondays 04:00 UTC),Automated Trivy CI/CD Scan (Exit Code 0),INCLUDED,Cloud Run Revision Traffic Rollback,Platform / DevOps
+APP-03,Terraform Cloud Infrastructure Providers,terraform,infra/,GitHub Dependabot,Weekly (Mondays 04:00 UTC),Terraform Plan CI Check,INCLUDED,Terraform State / Version Revert,Platform Engineer
+APP-04,CI/CD Workflow Actions,github-actions,.github/workflows/,GitHub Dependabot,Weekly (Mondays 04:00 UTC),GitHub Actions Workflow Verification,INCLUDED,Git Commit Revert,DevOps Lead
+APP-05,Qdrant Vector Database Engine,docker (Stateful),qdrant-*-vm (Docker Container),Manual Gated Protocol (Pinned Version),Gated Change Window,Staging Validation & API Health Test,100% EXCLUDED (Version Pinned),Pre-Upgrade Persistent Disk Snapshot,AI Systems Lead

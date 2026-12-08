@@ -1,0 +1,153 @@
+================================================================================
+CIS CONTROLS v8.1 - SAFEGUARD 3.3 (DATA ACCESS CONTROL MANAGEMENT)
+AUDIT PROOF REPORT: ITEM 2 - ENVIRONMENT-SPECIFIC RUNTIME IAM POLICIES
+================================================================================
+Audit Item Reference : Item 2 (Grant bucket/service IAM only to environment-specific runtime identities)
+Target GCP Project   : newaiproject-510015
+Environment Scope    : DEV (appraiso-dev)
+Region               : us-central1
+Generated Timestamp  : 2026-10-27T17:21:00Z
+Audit Status         : COMPLIANT / DONE (100%)
+================================================================================
+
+--------------------------------------------------------------------------------
+SECTION 1: ENVIRONMENT-SPECIFIC RUNTIME IDENTITY (SERVICE ACCOUNT)
+--------------------------------------------------------------------------------
+Account Name         : appraiso-backend-dev
+Full Email / Principal: appraiso-backend-dev@newaiproject-510015.iam.gserviceaccount.com
+Unique ID            : 111376683798767596818
+Display Name         : Appraiso Backend Runtime SA (dev)
+Project-Level Roles  : NONE (Zero project-level roles; 100% least privilege)
+
+* Auditor Verification Command:
+  $ gcloud projects get-iam-policy newaiproject-510015 --filter="bindings.members:appraiso-backend-dev"
+* Verification Result:
+  [PASS] Returned 0 project-wide privileges. Identity cannot access any unassigned resource.
+
+--------------------------------------------------------------------------------
+SECTION 2: LIVE IAM POLICY - BUCKET 1 (EVIDENCE STORE)
+--------------------------------------------------------------------------------
+Bucket Resource URI  : gs://newaiproject-510015-appraiso-evidence-dev
+Classification Tier  : Confidential (DC-01)
+Public Access Status : BLOCKED (PAP = enforced, UBLA = true)
+
+--- LIVE IAM POLICY DUMP (gcloud storage buckets get-iam-policy) ---
+bindings:
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyBucketOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyBucketReader
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyObjectOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyObjectReader
+- members:
+  - serviceAccount:appraiso-backend-dev@newaiproject-510015.iam.gserviceaccount.com
+  role: roles/storage.objectCreator
+- members:
+  - serviceAccount:appraiso-backend-dev@newaiproject-510015.iam.gserviceaccount.com
+  - serviceAccount:service-854814512954@dlp-api.iam.gserviceaccount.com
+  role: roles/storage.objectViewer
+etag: CAU=
+
+* Auditor Role Justification:
+  1. appraiso-backend-dev (roles/storage.objectViewer): Required to fetch and serve appraisal photos.
+  2. appraiso-backend-dev (roles/storage.objectCreator): Required to upload dealer appraisal files.
+  3. service-854814512954@dlp-api (roles/storage.objectViewer): Required by Google Sensitive Data Protection (DLP) to auto-discover PII (CIS 3.13).
+  4. allUsers / allAuthenticatedUsers: NONE.
+
+--------------------------------------------------------------------------------
+SECTION 3: LIVE IAM POLICY - BUCKET 2 (QUARANTINE STORE)
+--------------------------------------------------------------------------------
+Bucket Resource URI  : gs://newaiproject-510015-appraiso-quarantine-dev
+Classification Tier  : Confidential (DC-12)
+Public Access Status : BLOCKED (PAP = enforced, UBLA = true)
+
+--- LIVE IAM POLICY DUMP (gcloud storage buckets get-iam-policy) ---
+bindings:
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyBucketOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyBucketReader
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyObjectOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyObjectReader
+- members:
+  - serviceAccount:appraiso-backend-dev@newaiproject-510015.iam.gserviceaccount.com
+  role: roles/storage.objectCreator
+- members:
+  - serviceAccount:service-854814512954@dlp-api.iam.gserviceaccount.com
+  role: roles/storage.objectViewer
+etag: CAQ=
+
+* Auditor Role Justification:
+  1. appraiso-backend-dev (roles/storage.objectCreator): Write-only access for untrusted or failed intake payloads awaiting antivirus inspection.
+  2. service-854814512954@dlp-api (roles/storage.objectViewer): Read-only access for DLP risk evaluation.
+  3. allUsers / allAuthenticatedUsers: NONE.
+
+--------------------------------------------------------------------------------
+SECTION 4: LIVE IAM POLICY - BUCKET 3 (INFRASTRUCTURE STATE)
+--------------------------------------------------------------------------------
+Bucket Resource URI  : gs://newaiproject-510015-tfstate
+Classification Tier  : Internal (DC-11)
+Public Access Status : BLOCKED (PAP = enforced, UBLA = true)
+
+--- LIVE IAM POLICY DUMP (gcloud storage buckets get-iam-policy) ---
+bindings:
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyBucketOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyBucketReader
+- members:
+  - projectEditor:newaiproject-510015
+  - projectOwner:newaiproject-510015
+  role: roles/storage.legacyObjectOwner
+- members:
+  - projectViewer:newaiproject-510015
+  role: roles/storage.legacyObjectReader
+- members:
+  - serviceAccount:appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com
+  role: roles/storage.objectAdmin
+etag: CAQ=
+
+* Auditor Role Justification:
+  1. appraiso-deployer (roles/storage.objectAdmin): Restricted to GitHub Actions CI/CD pipeline via Keyless Workload Identity Federation (WIF).
+  2. appraiso-backend-dev: ZERO access to terraform state.
+  3. allUsers / allAuthenticatedUsers: NONE.
+
+--------------------------------------------------------------------------------
+SECTION 5: AUDITOR COMPLIANCE SUMMARY TABLE
+--------------------------------------------------------------------------------
+Target Principal                        Assigned Scope              Assigned Roles                      Public Route
+--------------------------------------  --------------------------  ----------------------------------  ------------
+appraiso-backend-dev@...                gs://...-evidence-dev       roles/storage.objectViewer/Creator  NONE
+appraiso-backend-dev@...                gs://...-quarantine-dev     roles/storage.objectCreator         NONE
+appraiso-backend-dev@...                gs://...-tfstate            NO ACCESS                           NONE
+service-854814512954@dlp-api...         gs://...-evidence-dev       roles/storage.objectViewer          NONE
+service-854814512954@dlp-api...         gs://...-quarantine-dev     roles/storage.objectViewer          NONE
+appraiso-deployer@...                   gs://...-tfstate            roles/storage.objectAdmin           NONE
+allUsers                                ALL BUCKETS                 BLOCKED / NONE                      NONE
+allAuthenticatedUsers                   ALL BUCKETS                 BLOCKED / NONE                      NONE
+
+================================================================================
+CONCLUSION:
+Item 2 requirements are 100% satisfied. All storage access is restricted to
+environment-specific runtime identities with least-privilege object-level
+bindings, completely free of any public or wild-card identities.
+================================================================================

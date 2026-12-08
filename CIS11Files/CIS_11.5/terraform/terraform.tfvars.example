@@ -1,0 +1,4 @@
+project_id                 = "newaiproject-510015"
+region                     = "us-central1"
+environment                = "dev"
+enable_test_restore_bucket = false

@@ -1,0 +1,7 @@
+project_id              = "newaiproject-510015"
+region                  = "us-central1"
+backup_location         = "US"
+environment             = "dev"
+enable_sql_instance     = false
+backup_retention_days   = 90
+lock_recovery_retention = false

@@ -1,0 +1,113 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.12",
+  "safeguard_title": "Segment Data Processing and Storage Based on Sensitivity",
+  "verification_timestamp": "2026-10-29T18:43:54.529101+00:00",
+  "evaluation_environment": "Baseline / Local DEV Config (newaiproject-510015)",
+  "overall_status": "COMPLIANT",
+  "compliance_score_percent": 100.0,
+  "total_evaluated_components": 7,
+  "compliant_components": 7,
+  "components": [
+    {
+      "component": "Google Cloud Storage (GCS)",
+      "safeguard_ref": "CIS 3.12 Physical Storage Segmentation",
+      "status": "COMPLIANT",
+      "checks": {
+        "evidence_bucket_declared": true,
+        "quarantine_bucket_declared": true,
+        "uniform_bucket_level_access_enforced": true,
+        "public_access_prevention_enforced": true,
+        "distinct_data_categories_dc01_and_dc12": true,
+        "quarantine_auto_purge_lifecycle_active": true,
+        "evidence_custom_time_retention_active": true,
+        "least_privilege_runtime_iam_configured": true
+      },
+      "isolation_model": "Physical Bucket Isolation (Untrusted Mobile Quarantine vs. Certified Appraisal Evidence)"
+    },
+    {
+      "component": "Cloud SQL Network Perimeter",
+      "safeguard_ref": "CIS 3.12 Network Perimeter & Egress/Ingress Isolation",
+      "status": "COMPLIANT",
+      "checks": {
+        "public_ipv4_disabled_zero_internet_route": true,
+        "private_vpc_network_peering_enforced": true,
+        "in_transit_tls_enforced_encrypted_only": true,
+        "deletion_protection_enabled": true,
+        "cross_db_ownership_chaining_disabled": true,
+        "contained_db_auth_disabled": true
+      },
+      "isolation_model": "Private VPC Peering (10.x.x.x) with Serverless VPC Access; Zero Public Ingress"
+    },
+    {
+      "component": "Cloud SQL Logical Schema & Sensitivity Tiering",
+      "safeguard_ref": "CIS 3.12 Data Store Logical Segmentation",
+      "status": "COMPLIANT",
+      "checks": {
+        "total_tables_inventoried": 13,
+        "tier_1_pii_isolated_users_dealerships": true,
+        "tier_2_appraisal_records_segregated": true,
+        "tier_4_immutable_audit_events_segregated": true,
+        "distinct_sensitivity_tiers_found": [
+          "Confidential",
+          "Confidential (PII)",
+          "Restricted / PII",
+          "Internal"
+        ]
+      },
+      "isolation_model": "4-Tier Logical Schema Isolation (Customer PII vs. Appraisal Records vs. Config vs. Immutable Audit Events)"
+    },
+    {
+      "component": "Google Secret Manager",
+      "safeguard_ref": "CIS 3.12 Identity & Credential Boundary Segmentation",
+      "status": "COMPLIANT",
+      "checks": {
+        "total_discrete_secrets_declared": 10,
+        "all_10_canonical_secrets_present": true,
+        "per_secret_iam_accessors_bound": true,
+        "dlp_crypto_surrogate_key_isolated_to_dlp_sa": true,
+        "automated_90_day_secret_rotation_configured": true,
+        "zero_wildcard_secret_admin_roles": true
+      },
+      "isolation_model": "Granular Consumer-Scoped Secret Isolation (Zero Monolithic Secret Storage)"
+    },
+    {
+      "component": "Qdrant Vector Database",
+      "safeguard_ref": "CIS 3.12 AI & Mathematical Feature Segregation",
+      "status": "COMPLIANT",
+      "checks": {
+        "vector_space_isolated_to_float_embeddings": true,
+        "customer_pii_strictly_excluded_from_payloads": true,
+        "vin_and_customer_identity_isolated_in_sql": true,
+        "opaque_foreign_uuid_reference_only": true,
+        "api_key_authenticated_via_secret_manager": true
+      },
+      "isolation_model": "Payload Feature Segregation (Zero Customer PII; Compromise of Vectors Reveals No Identifiers)"
+    },
+    {
+      "component": "Cloud Run Ephemeral Microservices",
+      "safeguard_ref": "CIS 3.12 Compute & Process Isolation",
+      "status": "COMPLIANT",
+      "checks": {
+        "ephemeral_sandbox_execution_gvisor": true,
+        "memory_only_buffer_processing_for_untrusted_media": true,
+        "zero_persistent_disk_caching_on_containers": true,
+        "non_root_container_uid_enforced": true,
+        "dedicated_runtime_service_account_identity": true
+      },
+      "isolation_model": "Stateless Container Memory Isolation with gVisor Kernel Sandbox"
+    },
+    {
+      "component": "Cloud Logging & Audit Trails",
+      "safeguard_ref": "CIS 3.12 Telemetry & Audit Stream Segregation",
+      "status": "COMPLIANT",
+      "checks": {
+        "operational_logs_routed_to_default_sink": true,
+        "security_data_access_logs_routed_to_cold_archive": true,
+        "log_bucket_retention_lock_enabled": true,
+        "pii_sanitization_interceptor_active": true
+      },
+      "isolation_model": "Stream Separation (Operational Application Logs vs. Immutable Security Audit Sinks)"
+    }
+  ]
+}

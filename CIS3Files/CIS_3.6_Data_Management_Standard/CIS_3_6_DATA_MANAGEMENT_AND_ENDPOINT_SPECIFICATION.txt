@@ -1,0 +1,168 @@
+================================================================================
+APPRAISO CIS CONTROLS v8.1 - SAFEGUARD 3.6 (DATA PROTECTION SYNTHESIS)
+DATA MANAGEMENT STANDARD, TECHNICAL HARDENING & ENDPOINT SPECIFICATION
+================================================================================
+Document Reference    : APPRAISO-CIS-3.6-SPEC-001
+Applicable Controls   : CIS 3.1, CIS 3.2, CIS 3.3, CIS 3.4, CIS 3.5, CIS 3.6,
+                        CIS 3.7, CIS 3.8, CIS 3.10, CIS 3.11, CIS 3.14, CIS 8.3
+Target Environments   : DEV (newaiproject-510015)
+                        NPD (smart-audit-engine-npd)
+                        QA  (smart-audit-engine-qa)
+                        PROD (smart-audit-engine-prd)
+Scope                 : Master Data Management Standard & End-User Device Scope
+Status                : IMPLEMENTED & COMPLIANCE VALIDATED
+================================================================================
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY: WHAT IS CIS 3.6?
+--------------------------------------------------------------------------------
+In the CIS Controls framework, Safeguard 3.6 formally carries the title:
+  "Encrypt Data on End-User Devices."
+
+In the MSXI Appraiso Compliance Register, this control is defined as the
+Master Synthesis Safeguard for Data Protection:
+  "Classify, inventory, restrict, encrypt, retain, monitor, and dispose of 
+   Appraiso data according to an MSXI-approved data management standard."
+
+It establishes 4 Core Action Steps:
+  Step 1: Obtain MSXI approval for classification, residency, encryption, retention, and disposal.
+  Step 2: Inventory all data stores and network data flows.
+  Step 3: Apply least-privilege IAM, private VPC paths, TLS 1.2+, GCS Public Access Prevention (PAP), and UBLA.
+  Step 4: Implement automated retention/disposal and Cloud Audit Data Access logging for sensitive services.
+
+--------------------------------------------------------------------------------
+2. STEP 1: OBTAIN MSXI APPROVAL (GOVERNANCE & RULEBOOK)
+--------------------------------------------------------------------------------
+Formal policy alignment is established with MSXI InfoSec across 5 dimensions:
+
+1. Data Classification Taxonomy:
+   - 4 Tiers: Restricted, Confidential, Internal, Public.
+   - 21 Data Categories (DC-01 to DC-21) formally cataloged in the MSXI Data 
+     Classification Register v1.2.
+2. Data Residency:
+   - Locked strictly to Google Cloud us-central1 (Iowa) across Cloud Storage, 
+     Cloud SQL, and Cloud Run.
+3. Encryption at Rest:
+   - Google-Managed Encryption Keys (GMEK) using FIPS 140-2 validated AES-256.
+4. Retention Lifecycles:
+   - 365 Days for appraisal evidence (DC-01).
+   - 30 Days for quarantine uploads (DC-12).
+   - 30 Days for automated database backups (+ 7-day Point-in-Time Recovery).
+   - Up to 6 Years for completed appraisals and audit reports (DC-04/09).
+5. Disposal Standard:
+   - Automated GCS Object Lifecycle deletion + 7-day soft-delete grace window.
+   - SQL stored procedure cascade purge and PII anonymization.
+
+--------------------------------------------------------------------------------
+3. STEP 2: INVENTORY DATA STORES AND FLOWS (THE MAP)
+--------------------------------------------------------------------------------
+Appraiso maintains a complete technical inventory of data repositories and flows:
+
+A. The 4 Cloud Data Stores:
+   1. Google Cloud Storage (GCS) : Appraisal photos/videos (DC-01), Quarantine (DC-12), Audit reports (DC-09).
+   2. Google Cloud SQL (MS SQL)  : Users table (DC-02), Appraisals metadata (DC-04), AI analysis findings (DC-07).
+   3. Qdrant Vector Database     : Multimodal vehicle damage vector embeddings (DC-05).
+   4. Google Secret Manager      : Database passwords, API tokens, JWT session keys (DC-08).
+
+B. The 5 End-to-End Data Flows:
+   Flow 1: Dealer Browser/Mobile -> Direct V4 Signed Upload -> GCS Evidence Bucket (HTTPS/TLS 1.3).
+   Flow 2: Cloud Run Backend API -> Cloud SQL Private IP (10.x.x.x) over VPC peering (Port 1433, TLS 1.2+ enforced).
+   Flow 3: Cloud Run Backend API -> Qdrant Private VM IP over VPC network (Port 6333, TLS).
+   Flow 4: Cloud Run Backend API -> Secret Manager via private internal Google APIs.
+   Flow 5: Cloud Run Backend API -> Vertex AI Gemini Vision via private internal Google APIs.
+   Zero Plaintext Flows: 100% of network traffic uses TLS 1.2+ or internal Google private backbone networking.
+
+--------------------------------------------------------------------------------
+4. STEP 3: TECHNICAL HARDENING (THE FORTRESS LOCKS)
+--------------------------------------------------------------------------------
+To enforce zero-trust isolation, Appraiso implements 5 mandatory perimeter controls:
+
+1. Least-Privilege IAM (Zero Project-Wide Admin):
+   - Dedicated runtime SA: appraiso-backend-${environment}@${project_id}.iam.gserviceaccount.com
+   - Holds ZERO project-wide roles/editor or roles/owner.
+   - Granular bucket permissions: objectViewer & objectCreator on evidence bucket; objectCreator only on quarantine.
+   - Secret Manager access granted strictly per-secret via roles/secretmanager.secretAccessor.
+
+2. Private Data Paths (Zero Public Database Exposure):
+   - In infra/sql.tf: ipv4_enabled = false (zero public IP address).
+   - private_network = var.vpc_network_id (reachable strictly via private VPC peering).
+   - Hardening flags: cross db ownership chaining = off, contained database authentication = off.
+
+3. Enforced TLS 1.2+ Encryption in Transit:
+   - In infra/sql.tf: ssl_mode = "ENCRYPTED_ONLY" (rejects unencrypted connections).
+   - HTTPS Load Balancer enforces modern TLS 1.2+ cipher suites.
+
+4. GCS Public Access Prevention (PAP):
+   - In infra/storage.tf: public_access_prevention = "enforced" on all buckets.
+   - Platform-level block preventing any bucket or object from ever being public.
+
+5. Uniform Bucket-Level Access (UBLA):
+   - In infra/storage.tf: uniform_bucket_level_access = true on 100% of buckets.
+   - Centralizes access via Cloud IAM; disables legacy per-object ACLs.
+
+Negative Access Test Proof:
+- Direct unauthenticated HTTP requests to GCS buckets return HTTP 403 Forbidden.
+- Direct internet connection attempts to Cloud SQL return Network Unreachable / Connection Timed Out.
+- Secret Manager queries without secretAccessor role return PERMISSION_DENIED.
+- Live verification confirms 0 allUsers and 0 allAuthenticatedUsers principals.
+
+--------------------------------------------------------------------------------
+5. STEP 4: RETENTION, DISPOSAL & SENSITIVE ACCESS LOGGING
+--------------------------------------------------------------------------------
+1. Retention & Disposal (CIS 3.4 & 3.5):
+   - GCS: 365d custom time deletion for evidence, 30d age deletion for quarantine, 7d soft-delete window.
+   - Cloud SQL Backups: Daily automated backups with 30-day retention and 7-day PITR.
+   - Application Purge: Stored procedure (dbo.sp_Appraiso_Data_Disposal_Routine) for cascade purge of appraisals > 6 years and PII anonymization.
+2. Sensitive Data Access Logging (CIS 3.14):
+   - Cloud Audit Data Access logs enabled for storage.googleapis.com and secretmanager.googleapis.com.
+   - Captures DATA_READ, DATA_WRITE, and ADMIN_READ events.
+   - Secret payloads are cryptographically shielded from logs; only caller identity is audited.
+   - GCS log archive export sink feeds into monthly Sensitive Data Protection (DLP) discovery profiling.
+
+--------------------------------------------------------------------------------
+6. THE END-USER DEVICE SCOPE CLARIFICATION
+--------------------------------------------------------------------------------
+Because the literal title of CIS 3.6 is "Encrypt Data on End-User Devices", the
+following boundaries are documented for auditors:
+
+1. Cloud Infrastructure vs. Endpoint Boundary:
+   - Cloud Storage and Cloud SQL are managed backend infrastructure, not end-user devices.
+   - No production database or storage volumes reside on developer or dealership workstations.
+2. Dealership Mobile Inspection Devices (MSXI MDM Governance):
+   - Dealership tablets, mobile appraisal smartphones, and auditor laptops accessing Appraiso 
+     are governed by MSXI Enterprise Mobile Device Management (Microsoft Intune).
+   - Full-Disk Encryption: All corporate endpoints enforce BitLocker (Windows) or FileVault (macOS) 
+     with XTS-AES 256 encryption.
+3. Web Application In-Memory Upload Architecture:
+   - Browser client uploads use HTML5 in-memory File API streaming directly to GCS via V4 Signed URLs.
+   - Photos are transmitted directly from device RAM to Cloud Storage over TLS 1.3.
+   - Zero Local Cache: The web application creates NO persistent, unencrypted local file cache 
+     on the mobile device's disk.
+
+--------------------------------------------------------------------------------
+7. MASTER REPOSITORY INDEX & ARTIFACT LOCATIONS
+--------------------------------------------------------------------------------
+1. Documentation:
+   - docs/CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.md : Markdown specification
+   - CIS3Files/CIS_3_6_DATA_MANAGEMENT_AND_ENDPOINT_SPECIFICATION.txt : Text specification
+   - docs/CIS_3_TECHNICAL_DATA_INVENTORY.md : Data inventory & network flow diagrams
+   - docs/CIS_3_4_DATA_RETENTION_AND_DISPOSAL_SPECIFICATION.md : Retention specification
+
+2. Infrastructure as Code (Terraform):
+   - infra/storage.tf : GCS lifecycles (365d/30d), PAP, UBLA, and least-privilege IAM
+   - infra/sql.tf     : Private VPC IP, SSL-Only mode, 30d backups, 7d PITR
+   - infra/logging.tf : 365d compliance bucket, Data Access auditing, DLP archive sink
+   - infra/dlp.tf     : Sensitive Data Protection monthly discovery profiling
+   - infra/secrets.tf : 90-day rotation schedule, least-privilege secret accessor IAM
+
+3. SQL Stored Procedure:
+   - scripts/sp_Appraiso_Data_Disposal_Routine.sql : 6-year cascade purge & PII anonymization
+
+4. Audit Evidence Files:
+   - CIS3Files/CIS_3_4_DATA_DISPOSAL_BY_CLASS_MATRIX.csv : Full 12-category retention matrix
+   - CIS3Files/CIS_3_4_STORAGE_RETENTION_AUDIT_PROOF.md  : Live GCS lifecycle & IAM proof
+   - CIS3Files/CIS_3_CLOUD_SQL_SECURITY_EVALUATION_REPORT.txt : Cloud SQL hardening report
+   - CIS3Files/ITEM_2_RUNTIME_IAM_PROOF.txt : Live IAM policy dump proving 0 public access
+================================================================================
+END OF SPECIFICATION - APPRAISO-CIS-3.6-SPEC-001
+================================================================================

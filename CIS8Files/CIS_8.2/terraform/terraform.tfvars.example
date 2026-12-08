@@ -1,0 +1,16 @@
+# ==============================================================================
+# MSXI LevelBlue Integration & CIS 8.2 Configuration Variables
+# Rename this file to terraform.tfvars when deploying next week
+# ==============================================================================
+
+# Your Appraiso project ID
+appraiso_project_id = "newaiproject-510015"
+
+# The dedicated MSXI Centralized Logging Project (Provided by MSXI ISC team)
+# If testing locally in a single project, you can set this equal to appraiso_project_id
+central_logging_project_id = "newaiproject-510015"
+
+# Pub/Sub Topic and Subscription Names
+pubsub_topic_name        = "appraiso-levelblue-logs-topic"
+pubsub_subscription_name = "appraiso-levelblue-pull-sub"
+sink_name                = "appraiso-levelblue-aggregated-sink"

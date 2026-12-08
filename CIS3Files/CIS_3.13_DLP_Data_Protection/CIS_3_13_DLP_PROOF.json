@@ -1,0 +1,81 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.13",
+  "safeguard_title": "Deploy a Data Loss Prevention Solution",
+  "verification_timestamp": "2026-11-03T13:25:20.319071+00:00",
+  "evaluation_environment": "Baseline / Local DEV Config (newaiproject-510015)",
+  "overall_status": "COMPLIANT",
+  "compliance_score_percent": 100.0,
+  "total_evaluated_components": 4,
+  "compliant_components": 4,
+  "components": [
+    {
+      "component": "GCS Automated Sensitive Data Protection (DLP)",
+      "safeguard_ref": "CIS 3.13 Automated Discovery & Profiling Solution",
+      "status": "COMPLIANT",
+      "checks": {
+        "dlp_api_enabled": true,
+        "inspect_template_declared": true,
+        "discovery_config_declared": true,
+        "discovery_status_running": true,
+        "refresh_cadence_monthly": true,
+        "min_likelihood_threshold_likely": true,
+        "total_infotypes_configured": 8,
+        "all_8_core_infotypes_active": true,
+        "infotypes_catalog": [
+          "EMAIL_ADDRESS",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "STREET_ADDRESS",
+          "US_DRIVERS_LICENSE_NUMBER",
+          "US_SOCIAL_SECURITY_NUMBER",
+          "CREDIT_CARD_NUMBER",
+          "VEHICLE_IDENTIFICATION_NUMBER"
+        ],
+        "dlp_service_agent_evidence_reader": true,
+        "dlp_service_agent_quarantine_reader": true
+      },
+      "mechanism": "Automated Cloud Storage Profiling via Discovery Config & OCR Pattern Validation"
+    },
+    {
+      "component": "Cloud SQL Relational PII Schema Profiling",
+      "safeguard_ref": "CIS 3.13 Database Schema & Column Profiling",
+      "status": "COMPLIANT",
+      "checks": {
+        "tables_with_pii_cataloged": 4,
+        "dealer_users_pii_mapped": true,
+        "dealers_directory_pii_mapped": true,
+        "auditor_staff_pii_mapped": true,
+        "dlp_profiling_ready_for_prod": true
+      },
+      "mechanism": "Column-Level Sensitivity Metadata & Scheduled Database Discovery Profiling"
+    },
+    {
+      "component": "Google Secret Manager Exclusion Rationale",
+      "safeguard_ref": "CIS 3.13 Scoped Data Types & CIS 3.14 Key Protection",
+      "status": "COMPLIANT",
+      "checks": {
+        "scanning_secrets_excluded_by_design": true,
+        "prevents_cleartext_decryption_hazard": true,
+        "cis_3_14_do_not_log_secrets_enforced": true,
+        "automated_90_day_key_rotation_active": true,
+        "least_privilege_per_secret_iam_enforced": true,
+        "total_canonical_secrets_protected": 10
+      },
+      "mechanism": "Architectural Exclusion; Protected via AES-256 Envelope Encryption & 90-Day Rotation"
+    },
+    {
+      "component": "Qdrant Vector DB & Cloud Logging DLP Controls",
+      "safeguard_ref": "CIS 3.13 In-Transit Sanitization & Ingress Filters",
+      "status": "COMPLIANT",
+      "checks": {
+        "qdrant_vector_space_excludes_pii": true,
+        "vector_payload_stores_damage_taxonomy_only": true,
+        "two_tier_logging_defense_active": true,
+        "in_app_container_log_regex_sanitization": true,
+        "exported_gcs_log_archives_scanned_monthly": true
+      },
+      "mechanism": "Ingress PII Stripping at Vectorization + Container Winston/Morgan Redaction Middleware"
+    }
+  ]
+}

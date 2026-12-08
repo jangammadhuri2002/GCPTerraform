@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso (MSX International / MSXI) - CIS 17.2 Deliverable</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 40px; color: #222; }
+  h1 { color: #1a497c; border-bottom: 2px solid #1a497c; padding-bottom: 8px; }
+  h2 { color: #2a6496; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+  th { background-color: #1a497c; color: white; }
+  tr:nth-child(even) { background-color: #f9f9f9; }
+  .pass { color: #1e7e34; font-weight: bold; }
+  .meta { background: #f0f4f8; padding: 15px; border-left: 4px solid #1a497c; margin-bottom: 25px; }
+</style>
+</head>
+<body>
+<h1>Appraiso (MSX International / MSXI)</h1>
+<h2>CIS 17.2: Establish and Maintain Contact Information for Reporting Security Incidents</h2>
+<div class="meta">
+  <strong>Policy ID:</strong> POL-SEC-CIS-17.2 | <strong>Status:</strong> APPROVED & ACTIVE | <strong>Scope:</strong> newaiproject-510015<br>
+  <strong>Effective Date:</strong> November 18, 2026 | <strong>Next Review:</strong> November 18, 2027 | <strong>Generated:</strong> 2026-11-19 12:29 UTC
+</div>
+
+<h2>1. Executive Summary</h2>
+<p>Authoritative contact directory maintained in compliance with CIS Controls v8 Safeguard 17.2 (IG1).</p>
+
+<h2>2. Real Technical Custody Model</h2>
+<ul>
+  <li><strong>Cloud / DevOps Engineer:</strong> Cloud SQL instance, Terraform IaC, backups, and 7-day PITR.</li>
+  <li><strong>Backend Application Developer:</strong> SQL transaction logic, schema migrations, and API connection pooling.</li>
+  <li><strong>Head of Cloud Security:</strong> IAM permissions, Secret Manager keys, and audit logging.</li>
+</ul>
+
+<h2>3. Authoritative Incident Contact Directory</h2>
+<table>
+  <tr><th>ID</th><th>Role / Position</th><th>Organization</th><th>Contact Details</th><th>Priority</th></tr>
+  <tr><td>IRCONT-001</td><td>Head of Cloud Security</td><td>Appraiso Cloud Team</td><td>cloud-security@appraiso.msxi.com | Hotline stored in GSM secret 'appraiso-ir-hotline'</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-002</td><td>Lead DevOps / Cloud Platform Engineer</td><td>Appraiso Cloud Team</td><td>devops-lead@appraiso.msxi.com | Direct On-Call Mobile</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-003</td><td>Backend Application Developer (Data & API Lead)</td><td>Appraiso Development Team</td><td>Teams: '#appraiso-dev-oncall' | dev-lead@appraiso.msxi.com</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-004</td><td>Client Business Project Lead</td><td>Appraiso Client Leadership / MSXI</td><td>Teams Channel: '#appraiso-cloud-ops' | DL: appraiso-project-leads@msxi.com</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-005</td><td>Cloud Operations & Alerts Intake Channel</td><td>Appraiso Cloud Team</td><td>MS Teams: '#appraiso-cloud-incidents' & '#appraiso-cloud-ops'</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-006</td><td>Corporate Data Governance Officer</td><td>MSX International</td><td>governance@msxi.com | Corporate Office</td><td>P2 (Urgent <4h)</td></tr>
+  <tr><td>IRCONT-007</td><td>Legal Counsel / Data Privacy Officer</td><td>MSX International</td><td>legal-privacy@msxi.com</td><td>P2 (Urgent <4h)</td></tr>
+  <tr><td>IRCONT-008</td><td>Google Cloud Emergency Support & Abuse</td><td>Google Cloud Platform</td><td>https://support.google.com/cloud | Case Priority: P1 Critical Impact</td><td>P1 (Immediate <1h)</td></tr>
+  <tr><td>IRCONT-009</td><td>Firebase Security & Abuse Support</td><td>Google Firebase</td><td>https://firebase.google.com/support/troubleshooter/contact</td><td>P2 (Urgent <4h)</td></tr>
+  <tr><td>IRCONT-010</td><td>Mailgun Security & Operations</td><td>Mailgun Technologies (Sinch)</td><td>https://help.mailgun.com | abuse@mailgun.com</td><td>P2 (Urgent <4h)</td></tr>
+  <tr><td>IRCONT-011</td><td>CERT-In (Indian Computer Emergency Response Team)</td><td>Government of India</td><td>incident@cert-in.org.in | Phone: 1800-11-4949 | Web: https://cert-in.org.in</td><td>P1 (Mandatory <6h)</td></tr>
+  <tr><td>IRCONT-012</td><td>Cyber Insurance Claims Carrier</td><td>Corporate Insurance Broker</td><td>claims@cyber-incident-hotline.com | Phone: +1-800-XXX-XXXX</td><td>P2 (Urgent <4h)</td></tr>
+  <tr><td>IRCONT-013</td><td>National Cyber Crime Reporting Portal</td><td>Cyber Crime Division</td><td>https://cybercrime.gov.in | Dial: 1930</td><td>P3 (Standard <24h)</td></tr>
+</table>
+
+<h2>4. Auditor Verification Evidence Matrix</h2>
+<table>
+  <tr><th>Requirement</th><th>Control Check</th><th>Status</th><th>Auditor Proof Details</th></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Policy file APPRAISO_INCIDENT_CONTACT_MANAGEMENT_POLICY.md exists</td><td class='pass'>PASS</td><td>File found: D:\appraiso-demo\CIS17Files\CIS_17.2\APPRAISO_INCIDENT_CONTACT_MANAGEMENT_POLICY.md</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Policy contains Document ID 'POL-SEC-CIS-17.2'</td><td class='pass'>PASS</td><td>Document ID found in policy</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Annual review record present and contains 'APPROVED & ACTIVE'</td><td class='pass'>PASS</td><td>Status APPROVED & ACTIVE confirmed</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Contact Register contains at least 8 contacts (CIS IG1 minimum)</td><td class='pass'>PASS</td><td>Total contacts documented: 13 (minimum required: 8)</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Register includes Cloud / DevOps Engineer for Cloud SQL and Infra</td><td class='pass'>PASS</td><td>Found: Lead DevOps / Cloud Platform Engineer</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Register includes Backend Application Developer for Data/API logic</td><td class='pass'>PASS</td><td>Found: Backend Application Developer (Data & API Lead)</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Register includes Client Business Project Lead and Teams Intake</td><td class='pass'>PASS</td><td>Found: Client Business Project Lead</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Register includes Google Cloud Emergency Support</td><td class='pass'>PASS</td><td>Found: Google Cloud Emergency Support & Abuse</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Register includes National CSIRT (CERT-In) for statutory reporting</td><td class='pass'>PASS</td><td>Found: CERT-In (Indian Computer Emergency Response Team)</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Terraform Automated Alerting Infrastructure exists (infra/incident_response_alerting.tf)</td><td class='pass'>PASS</td><td>Live Terraform alerting channels and log-based policies configured</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>START_HERE.md guide present</td><td class='pass'>PASS</td><td>File found: START_HERE.md</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>Word deliverable exists (.docx)</td><td class='pass'>PASS</td><td>File found: D:\appraiso-demo\CIS17Files\CIS_17.2\Appraiso_CIS_17.2_Incident_Contact_Information.docx</td></tr>
+  <tr><td>CIS 17.2 - Incident Contact Information</td><td>HTML report exists (.html)</td><td class='pass'>PASS</td><td>File found: D:\appraiso-demo\CIS17Files\CIS_17.2\Appraiso_CIS_17.2_Incident_Contact_Information.html</td></tr>
+</table>
+</body>
+</html>

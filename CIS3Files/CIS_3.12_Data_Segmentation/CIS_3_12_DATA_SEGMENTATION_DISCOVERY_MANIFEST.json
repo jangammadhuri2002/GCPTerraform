@@ -1,0 +1,101 @@
+{
+  "framework": "CIS Controls v8.1",
+  "safeguard_id": "3.12",
+  "safeguard_title": "Segment Data Processing and Storage Based on Sensitivity",
+  "discovery_mode": "ARCHITECTURAL_BASELINE_OFFLINE",
+  "timestamp": "2026-10-29T18:44:21.041376+00:00",
+  "target_project": "newaiproject-510015",
+  "environment": "dev",
+  "segmentation_tiers": {
+    "tier_1_restricted": {
+      "sensitivity": "Highest",
+      "categories": [
+        "DC-08 (Secrets)",
+        "DC-11 (Audit Events)",
+        "DC-12 (Untrusted Uploads)"
+      ],
+      "assets": [
+        "gs://newaiproject-510015-appraiso-quarantine-dev",
+        "Google Secret Manager (10 discrete secrets)",
+        "Cloud SQL dbo.AppraisoAuditEvents (Immutable Trigger)"
+      ],
+      "access_boundary": "Isolated VPC, resource-scoped IAM, short-lived 15m signed URLs"
+    },
+    "tier_2_confidential": {
+      "sensitivity": "High",
+      "categories": [
+        "DC-01 (Appraisal Media)",
+        "DC-02 (User/Dealer PII)",
+        "DC-04 (Appraisal Data)"
+      ],
+      "assets": [
+        "gs://newaiproject-510015-appraiso-evidence-dev",
+        "Cloud SQL dbo.Users, dbo.Dealerships, dbo.AppraisalJobs"
+      ],
+      "access_boundary": "Private IP (10.x.x.x), TLS 1.3 ENCRYPTED_ONLY, zero public ingress"
+    },
+    "tier_3_internal": {
+      "sensitivity": "Medium",
+      "categories": [
+        "DC-03 (Dealer Profile)",
+        "DC-05 (Damage Vectors)",
+        "DC-09 (Rules)",
+        "DC-10 (Reports)"
+      ],
+      "assets": [
+        "Qdrant Vector DB Cluster (appraiso_damage_vectors)",
+        "Cloud SQL dbo.Rules, dbo.Reports"
+      ],
+      "access_boundary": "Internal service mesh; strict PII exclusion from vector space"
+    },
+    "tier_4_public": {
+      "sensitivity": "Low",
+      "categories": [
+        "DC-06 (Web UI Static Assets)",
+        "DC-07 (Terms / Documentation)"
+      ],
+      "assets": [
+        "Firebase Hosting / Google Cloud CDN Edge"
+      ],
+      "access_boundary": "Public HTTPS / TLS 1.3 edge; zero backend transactional data access"
+    }
+  },
+  "verified_boundaries": [
+    {
+      "boundary_id": "BOUND-GCS-01",
+      "name": "Quarantine vs Evidence Physical Storage Boundary",
+      "status": "ENFORCED",
+      "mechanism": "Separate GCS buckets, UBLA, Public Access Prevention, 30d purge vs 365d retention"
+    },
+    {
+      "boundary_id": "BOUND-SQL-01",
+      "name": "Cloud SQL Network Perimeter Isolation",
+      "status": "ENFORCED",
+      "mechanism": "ipv4_enabled = false, private_network peering (10.x.x.x), ssl_mode = ENCRYPTED_ONLY"
+    },
+    {
+      "boundary_id": "BOUND-SQL-02",
+      "name": "Cloud SQL Logical Schema & Immutability Isolation",
+      "status": "ENFORCED",
+      "mechanism": "PII segregated in Users/Dealerships; Audit events protected by INSTEAD OF trigger"
+    },
+    {
+      "boundary_id": "BOUND-SEC-01",
+      "name": "Secret Manager Least-Privilege IAM Boundary",
+      "status": "ENFORCED",
+      "mechanism": "10 discrete secret objects; consumer-scoped secretAccessor; zero wildcard admin"
+    },
+    {
+      "boundary_id": "BOUND-AI-01",
+      "name": "Qdrant Vector Database PII Isolation",
+      "status": "ENFORCED",
+      "mechanism": "Vectors store 768-dim floats only; customer identity excluded; linked via opaque UUID"
+    },
+    {
+      "boundary_id": "BOUND-RUN-01",
+      "name": "Cloud Run Container Sandbox Boundary",
+      "status": "ENFORCED",
+      "mechanism": "gVisor sandbox, non-root UID 10001, ephemeral memory processing for untrusted media"
+    }
+  ]
+}

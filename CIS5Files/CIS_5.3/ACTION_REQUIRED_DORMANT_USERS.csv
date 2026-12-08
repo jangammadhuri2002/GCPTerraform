@@ -1,0 +1,2 @@
+account_email,person_name,system_location,days_inactive,current_status,recommended_action
+dormant.user@appraiso.com,Dormant User,Google Cloud Identity,96,Active,Immediately suspend or disable account to comply with CIS 5.3

@@ -1,0 +1,45 @@
+================================================================================
+     MSXI API RECONCILIATION & OFFBOARDING APPROVAL REPORT (Q4 2026)
+================================================================================
+Execution Date:            2026-11-04
+Active Users in MSXI API:  4
+Human Principals in GCP:   1
+Cloud SQL DB Logins:       1
+--------------------------------------------------------------------------------
+OFFBOARDING ACTION SUMMARY:
+  • GCP Accounts Pending Removal:      1
+  • Cloud SQL Accounts Pending Drop:   1
+--------------------------------------------------------------------------------
+
+ACCOUNTS REQUIRING REMOVAL APPROVAL:
+  - Target:   ﻿['vertex-express@newaiproject-510015.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-aiplatform-re.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-aiplatform.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['service-854814512954@gcp-sa-artifactregistry.iam.gserviceaccount.com'];['854814512954@cloudbuild.gserviceaccount.com'];['service-854814512954@gcp-sa-cloudbuild.iam.gserviceaccount.com'];['854814512954@cloudservices.gserviceaccount.com'];['service-854814512954@compute-system.iam.gserviceaccount.com'];['service-854814512954@containerregistry.iam.gserviceaccount.com'];['service-854814512954@dlp-api.iam.gserviceaccount.com'];['service-854814512954@dlp-api.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-notebooks.iam.gserviceaccount.com'];['boddetipreeti@gmail.com'];['service-854814512954@gcp-sa-pubsub.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['service-854814512954@serverless-robot-prod.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com']
+    System:   GCP IAM / Console
+    Action:   Revoke GCP IAM Role Bindings
+    Approver: Head of Engineering
+
+  - Target:   ﻿appraiso_admin
+    System:   Cloud SQL Database
+    Action:   Drop / Disable Cloud SQL User (Requires DBA verification)
+    Approver: Lead DBA / Engineering Lead
+
+OFFBOARDING EMAIL TEMPLATE TO SEND TO APPROVERS:
+--------------------------------------------------------------------------------
+To: engineering-leads@appraiso.com, dba-team@appraiso.com
+Subject: [APPROVAL REQUIRED] User Offboarding Review - Q4 2026
+
+Team,
+
+Based on our latest MSXI Azure Entra ID sync, the following accounts are no longer
+active in corporate directory, but retain access in GCP / Cloud SQL:
+
+  • ﻿['vertex-express@newaiproject-510015.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-aiplatform-re.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-aiplatform.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['service-854814512954@gcp-sa-artifactregistry.iam.gserviceaccount.com'];['854814512954@cloudbuild.gserviceaccount.com'];['service-854814512954@gcp-sa-cloudbuild.iam.gserviceaccount.com'];['854814512954@cloudservices.gserviceaccount.com'];['service-854814512954@compute-system.iam.gserviceaccount.com'];['service-854814512954@containerregistry.iam.gserviceaccount.com'];['service-854814512954@dlp-api.iam.gserviceaccount.com'];['service-854814512954@dlp-api.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['service-854814512954@gcp-sa-notebooks.iam.gserviceaccount.com'];['boddetipreeti@gmail.com'];['service-854814512954@gcp-sa-pubsub.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['854814512954-compute@developer.gserviceaccount.com'];['service-854814512954@serverless-robot-prod.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'];['appraiso-deployer@newaiproject-510015.iam.gserviceaccount.com'] on GCP IAM / Console
+  • ﻿appraiso_admin on Cloud SQL Database
+
+Please reply with your approval to drop these Cloud SQL logins and revoke GCP IAM
+permissions to maintain CIS 5.1 compliance.
+
+Regards,
+Appraiso Security & Identity Governance
+--------------------------------------------------------------------------------
+
+================================================================================

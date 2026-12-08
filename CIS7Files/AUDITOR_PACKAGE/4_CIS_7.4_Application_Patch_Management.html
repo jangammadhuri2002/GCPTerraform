@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso - CIS Safeguard 7.4 Automated Application Patch Management</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 30px; color: #1a202c; background: #f7fafc; }
+  .container { max-width: 1000px; margin: auto; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h1 { color: #0F2A4A; margin-bottom: 4px; }
+  .sub { color: #4a5568; margin-top: 0; margin-bottom: 25px; font-size: 1.1em; }
+  h2 { color: #0F2A4A; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; font-size: 0.88em; }
+  th { background: #0F2A4A; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+  .badge-pass { background: #c6f6d5; color: #22543d; }
+  .alert-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 14px; margin: 15px 0; border-radius: 4px; }
+  .footer { font-size: 0.82em; color: #718096; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Appraiso Automated Application Patch Management</h1>
+  <p class="sub">CIS Critical Security Control 7 (Safeguard 7.4, IG1) — Master Audit Report</p>
+
+  <div class="alert-box">
+    <strong>Auditor Baseline Status:</strong> 100% COMPLIANT across all 7 verified application patching, Dependabot scheduling, and Qdrant protection controls.
+  </div>
+
+  <h2>1. Application Inventory & Automated Patch Schedule Matrix</h2>
+  <table>
+    <tr><th>Asset ID</th><th>Component</th><th>Ecosystem</th><th>Manifest Location</th><th>Patch Schedule</th><th>Qdrant Status</th></tr>
+    <tr>
+      <td><strong>APP-01</strong></td>
+      <td>Python Application Packages</td>
+      <td>pip (Python)</td>
+      <td><code>requirements.txt</code></td>
+      <td>Weekly (Mondays 04:00 UTC)</td>
+      <td><span class="badge badge-pass">INCLUDED</span></td>
+    </tr>
+    <tr>
+      <td><strong>APP-02</strong></td>
+      <td>Cloud Run Container Base Image</td>
+      <td>docker</td>
+      <td><code>Dockerfile</code></td>
+      <td>Weekly (Mondays 04:00 UTC)</td>
+      <td><span class="badge badge-pass">INCLUDED</span></td>
+    </tr>
+    <tr>
+      <td><strong>APP-03</strong></td>
+      <td>Terraform Cloud Infrastructure Providers</td>
+      <td>terraform</td>
+      <td><code>infra/</code></td>
+      <td>Weekly (Mondays 04:00 UTC)</td>
+      <td><span class="badge badge-pass">INCLUDED</span></td>
+    </tr>
+    <tr>
+      <td><strong>APP-04</strong></td>
+      <td>CI/CD Workflow Actions</td>
+      <td>github-actions</td>
+      <td><code>.github/workflows/</code></td>
+      <td>Weekly (Mondays 04:00 UTC)</td>
+      <td><span class="badge badge-pass">INCLUDED</span></td>
+    </tr>
+    <tr>
+      <td><strong>APP-05</strong></td>
+      <td>Qdrant Vector Database Engine</td>
+      <td>docker (Stateful)</td>
+      <td><code>qdrant-*-vm (Docker Container)</code></td>
+      <td>Gated Change Window</td>
+      <td><span class="badge badge-pass">100% EXCLUDED (Version Pinned)</span></td>
+    </tr>
+  </table>
+
+  <h2>2. Automated Compliance Verification Proof</h2>
+  <table>
+    <tr><th>Control ID</th><th>Requirement</th><th>Target Asset</th><th>Status</th><th>Auditor Details</th></tr>
+    <tr>
+      <td><strong>CIS-7.4-POL-1</strong></td>
+      <td>Documented Application Patch Management Policy &amp; SOP</td>
+      <td><code>CIS_7.4/APPRAISO_APP_PATCH_MANAGEMENT_POLICY.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Formal POL-SEC-CIS-7.4 with weekly Monday 04:00 UTC schedule (exceeds monthly mandate).</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-DEP-2</strong></td>
+      <td>Automated Dependabot Multi-Ecosystem Configuration</td>
+      <td><code>.github/dependabot.yml</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Dependabot configured for automated weekly updates across pip, docker, terraform, and github-actions.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-APP-3</strong></td>
+      <td>Application Dependencies Manifest Declaration</td>
+      <td><code>requirements.txt</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>requirements.txt declared for automated dependency security bumping.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-DOC-4</strong></td>
+      <td>Container Base Image &amp; Manifest Integration</td>
+      <td><code>Dockerfile</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Dockerfile structured to install from requirements.txt with tracked base image.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-SCH-5</strong></td>
+      <td>Application Inventory &amp; Automated Patch Schedule Matrix</td>
+      <td><code>CIS_7.4/CIS_7_4_APP_INVENTORY_AND_PATCH_SCHEDULE.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Complete matrix tracking application dependencies, Docker images, and Qdrant version pinning.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-QDR-6</strong></td>
+      <td>Qdrant Application Version Pinning &amp; Gated Protocol</td>
+      <td><code>CIS_7.4/APPRAISO_APP_PATCH_MANAGEMENT_POLICY.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Qdrant excluded from unattended bumping; protected by version pinning and staging test gate.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.4-VFY-7</strong></td>
+      <td>Automated Security Gatekeeper for Dependabot PRs</td>
+      <td><code>.github/workflows/vulnerability-scan.yml</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Trivy PR Gatekeeper verifies Dependabot application updates before production merge.</td>
+    </tr>
+  </table>
+
+  <h2>3. Smart Qdrant Application Protection</h2>
+  <p>The stateful Qdrant Vector Engine (<code>qdrant/qdrant</code>) is protected against unattended automated updates:</p>
+  <ul>
+    <li><strong>Pinned Versioning:</strong> Container image is pinned to vetted releases (e.g. <code>v1.12.1</code>) and excluded from automated PR bots.</li>
+    <li><strong>Staging Compatibility Gate:</strong> Target releases are tested against existing vector collections in NPD/QA before production deployment.</li>
+    <li><strong>Snapshot-First Runbook:</strong> Pre-upgrade persistent disk snapshot ensures instantaneous rollback capability.</li>
+  </ul>
+
+  <h2>4. Leadership Sign-Off</h2>
+  <p><strong>Baseline Period:</strong> November 16, 2026<br>
+  <strong>Approvals:</strong> Head of Cloud Security, Lead Application Architect, AI Systems Lead.<br>
+  <strong>Status:</strong> COMPLIANT & ACTIVELY ENFORCED.</p>
+
+  <div class="footer">
+    Appraiso Cloud Security Governance • Generated automatically by verify_repo_app_patch_baseline.ps1
+  </div>
+</div>
+</body>
+</html>

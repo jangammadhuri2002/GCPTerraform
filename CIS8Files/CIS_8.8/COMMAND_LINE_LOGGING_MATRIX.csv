@@ -1,0 +1,13 @@
+Req_ID,Platform,Event_Source,Event_ID_Syscall,Mandatory_Field,Forensic_Significance,MITRE_ATTACK_Technique,SIEM_Detection_Rule,Retention_Standard
+CMD-01,Linux,auditd,execve / execveat,a0 a1 a2 (Full Args),Captures complete command string and parameters,T1059.004 (Unix Shell),Flag curl/wget pipe to bash and unauthorized compilers,400 Days Immutable
+CMD-02,Linux,auditd,execve,auid / uid / euid,Identifies original login user vs elevated effective user,T1078 (Valid Accounts),Flag unauthorized root/sudo transitions,400 Days Immutable
+CMD-03,Linux,auditd,execve,comm / exe,Path of binary executed (e.g. /usr/bin/python3),T1204 (User Execution),Alert on executions from /tmp or /dev/shm,400 Days Immutable
+CMD-04,Linux,auditd,CWD,cwd,Current working directory of process execution,T1083 (File Discovery),Trace script execution context,400 Days Immutable
+CMD-05,Windows,Security Log,Event ID 4688,CommandLine,Captures full process invocation string with arguments,T1059.001 (PowerShell),Flag -EncodedCommand & hidden window execution,400 Days Immutable
+CMD-06,Windows,Security Log,Event ID 4688,ParentProcessName,Identifies process that spawned the child command,T1055 (Process Injection),Detect cmd.exe spawned by Word or Excel,400 Days Immutable
+CMD-07,Windows,Security Log,Event ID 4688,SubjectUserName,Identifies the user account that ran the command,T1078 (Valid Accounts),Alert on non-admin executing administrative tools,400 Days Immutable
+CMD-08,Windows,PowerShell Operational,Event ID 4104,ScriptBlockText,Full content of executed PowerShell code blocks,T1059.001 (PowerShell),Detect in-memory AMSI bypass & Mimikatz invocations,400 Days Immutable
+CMD-09,Windows,PowerShell Operational,Event ID 4103,Payload / Context,Pipeline execution details and variable outputs,T1059.001 (PowerShell),Forensic reconstruction of pipeline actions,400 Days Immutable
+CMD-10,GCP,Cloud Audit Logs,Admin Activity,protoPayload.methodName,GCP management command invoked via gcloud/API,T1078.004 (Cloud Accounts),Alert on IAM policy modifications & service account key creations,400 Days Immutable
+CMD-11,GCP,Cloud Audit Logs,Admin Activity,protoPayload.request,Parameters passed to gcloud / Terraform / API,T1531 (Account Access Removal),Detect unauthorized instance deletion or firewall disablement,400 Days Immutable
+CMD-12,GCP,Cloud Run Jobs,Job Execution,template.template.containers[].args,Command line overrides executed in container jobs,T1610 (Deploy Container),Detect unauthorized batch job script executions,400 Days Immutable

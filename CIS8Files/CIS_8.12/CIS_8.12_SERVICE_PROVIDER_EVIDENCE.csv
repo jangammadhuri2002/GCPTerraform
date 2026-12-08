@@ -1,0 +1,6 @@
+﻿"CheckId","Component","Requirement","ObservedState","Status","Remediation"
+"SP-AUD-01","GCP Provider (_Required Sink)","Capture GCP System Events & Access Transparency (400 Days)","Verified: _Required sink actively captures system_event and access_transparency","PASS","Confirm with MSXI whether Org-level Access Transparency is enabled under Enterprise support."
+"SP-AUD-02","GCP Identity Platform (identitytoolkit)","Capture Dealer TOTP MFA & Auth Logs","API not currently enabled in dev sandbox","READY","Enable identitytoolkit.googleapis.com when Identity Platform is deployed."
+"SP-AUD-03","Workload Identity Federation (STS)","Audit Keyless GitHub Actions OIDC Token Exchanges","STS API Enabled; token exchanges audited in Cloud Audit Logs","PASS","None"
+"SP-AUD-04","Google Cloud Vertex AI (aiplatform)","Capture AI Model Invocation & Data Access Logs","Vertex AI API Enabled; ready for DATA_READ/DATA_WRITE audit config","PASS","None"
+"SP-AUD-05","External SaaS (Entra ID & GitHub)","Shared Responsibility Clarity with MSXI SOC","Entra ID (ENTRA-01) owned by MSXI; clarity guide MSXI_SERVICE_PROVIDER_CLARITY_GUIDE.md prepared","READY","Send MSXI_SERVICE_PROVIDER_CLARITY_GUIDE.md questions to MSXI ISC team for written sign-off."

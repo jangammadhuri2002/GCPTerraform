@@ -1,0 +1,8 @@
+﻿"Control_ID","Requirement","Target_File","Audit_Status","Auditor_Details"
+"CIS-7.2-POL-1","Risk-Based Remediation Policy & Prioritization Methodology","CIS_7.2/APPRAISO_REMEDIATION_PROCESS_POLICY.md","COMPLIANT","Formal POL-SEC-CIS-7.2 with CISA KEV priority, 72h Critical SLA, and Dual-Engine tracking."
+"CIS-7.2-GOV-2","Monthly Review Cadence & Meeting Minutes","CIS_7.2/MONTHLY_REVIEW_RECORD.md","COMPLIANT","Monthly review schedule established with signed November 2026 baseline."
+"CIS-7.2-TRK-3","Central Remediation Tracking Matrix & Lifecycle","CIS_7.2/CIS_7_2_REMEDIATION_TRACKING_MATRIX.csv","COMPLIANT","Central matrix tracking findings from both GitHub Issues and GCP SCC engines."
+"CIS-7.2-EXC-4","Formal Exception & Risk Acceptance Register","CIS_7.2/CIS_7_2_EXCEPTION_AND_RISK_ACCEPTANCE_LOG.csv","COMPLIANT","Qdrant stateful hold documented with compensating VPC controls and snapshot-first rule."
+"CIS-7.2-ALT1-5","Alternative 1: GitHub Issues Ticketing & Automation","CIS_7.2/Alternative_1_GitHub_Issues/","COMPLIANT","Templates, label taxonomy, and auto-issue creation workflow verified."
+"CIS-7.2-ALT2-6","Alternative 2: GCP SCC Native Finding Lifecycle & Mute Rules","CIS_7.2/Alternative_2_GCP_SCC_Lifecycle/","COMPLIANT","SCC finding lifecycle and Qdrant static mute rule configuration verified."
+"CIS-7.2-VFY-7","Mandatory Post-Remediation Verification & Re-Scan Gate",".github/workflows/vulnerability-scan.yml","COMPLIANT","Automated CI/CD gate blocks PR merge on Critical CVEs, proving fix before ticket closure."

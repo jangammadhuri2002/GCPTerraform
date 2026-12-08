@@ -1,0 +1,7 @@
+project_id               = "newaiproject-510015"
+region                   = "us-central1"
+vault_location           = "US"
+environment              = "dev"
+vault_retention_days     = 90
+lock_vault_retention     = false
+security_dr_lead_members = []

@@ -1,0 +1,2 @@
+﻿"Project_ID","Resource_Scanned","Discovery_Status","Sensitivity_Level","Data_Risk_Level","Detected_InfoTypes","CIS_Safeguards","Compliance_Status","Last_Profiled_Timestamp"
+"newaiproject-510015","gs://newaiproject-510015-appraiso-evidence-*","ACTIVE","CONFIDENTIAL","MODERATE_OR_HIGH","EMAIL_ADDRESS; PERSON_NAME; PHONE_NUMBER; US_DRIVERS_LICENSE_NUMBER; VEHICLE_IDENTIFICATION_NUMBER","CIS 3.2, 3.7, 3.13","COMPLIANT","2026-10-27T16:51:18Z"

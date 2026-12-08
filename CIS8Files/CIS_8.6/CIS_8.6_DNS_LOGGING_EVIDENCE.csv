@@ -1,0 +1,3 @@
+"Asset_Type","Resource_Name","Attached_VPC","Logging_Status","Telemetry_Stream","Compliance_Score"
+"Cloud DNS Server Policy","Pending Provisioning (appraiso-dns-logging-policy)","All VPC Networks (DEV/UAT/PROD)","READY (Template & Script Available)","dns.googleapis.com/dns_queries","READY TO ACTIVATE (CIS 8.6 Template Provided)"
+"Telemetry Ingestion Pipeline","dns.googleapis.com/dns_queries","GCP SDN Metadata Resolver (169.254.169.254)","STANDBY (Schema Standardized & Sink Ready)","Pub/Sub -> LevelBlue SIEM Sensor","PASS (Schema & Routing Standardized)"

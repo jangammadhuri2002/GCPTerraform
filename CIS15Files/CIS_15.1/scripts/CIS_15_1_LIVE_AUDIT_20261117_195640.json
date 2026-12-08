@@ -1,0 +1,67 @@
+﻿{
+    "Timestamp":  "2026-11-17T19:56:40.9577292+05:30",
+    "TargetProject":  "newaiproject-510015",
+    "ExecutionMode":  "DryRun",
+    "EvaluatedProviders":  [
+                               {
+                                   "Provider_ID":  "SP-02",
+                                   "Provider_Name":  "Google Cloud Platform",
+                                   "Service_Category":  "Core Cloud Infrastructure",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "Terraform provider \u0027google\u0027 configured with project newaiproject-510015."
+                               },
+                               {
+                                   "Provider_ID":  "SP-04",
+                                   "Provider_Name":  "Google Firebase",
+                                   "Service_Category":  "Client Authentication \u0026 App Services",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "APIs \u0027firebase.googleapis.com\u0027 and \u0027identityplatform.googleapis.com\u0027 declared active in infra/iam_baseline.tf."
+                               },
+                               {
+                                   "Provider_ID":  "SP-03",
+                                   "Provider_Name":  "Google Cloud Identity",
+                                   "Service_Category":  "Enterprise Directory \u0026 IAM",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "Cloud Identity Platform and RBAC roles declared in infra/iam_baseline.tf."
+                               },
+                               {
+                                   "Provider_ID":  "SP-05",
+                                   "Provider_Name":  "Microsoft Entra ID",
+                                   "Service_Category":  "Enterprise SSO \u0026 WIF",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "Workload Identity Federation pool \u0027appraiso-msxi-wif\u0027 configured for federated token exchange."
+                               },
+                               {
+                                   "Provider_ID":  "SP-06",
+                                   "Provider_Name":  "GitHub Enterprise",
+                                   "Service_Category":  "CI/CD \u0026 Source Code Management",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "GitHub OIDC identity provider linked to GCP WIF pool."
+                               },
+                               {
+                                   "Provider_ID":  "SP-01",
+                                   "Provider_Name":  "MSX International (MSXI)",
+                                   "Service_Category":  "Parent Enterprise \u0026 Automotive Appraisal",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "MSXI Data Classification Register v1.2 present; formal governance established."
+                               },
+                               {
+                                   "Provider_ID":  "SP-07",
+                                   "Provider_Name":  "Qdrant Solutions GmbH",
+                                   "Service_Category":  "Vector Database Engine",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "Qdrant vector engine scoped in private VPC architecture on port 6333."
+                               },
+                               {
+                                   "Provider_ID":  "SP-08",
+                                   "Provider_Name":  "Twilio Inc. / SendGrid",
+                                   "Service_Category":  "Transactional Dealer Notifications",
+                                   "Audit_Status":  "VERIFIED",
+                                   "Details":  "Secret Manager configured to store third-party notification API keys with CMEK encryption."
+                               }
+                           ],
+    "Summary":  {
+                    "TotalEvaluated":  8,
+                    "VerifiedCount":  8
+                }
+}

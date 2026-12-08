@@ -1,0 +1,39 @@
+﻿[
+  {
+    "labels": {
+      "category_id": "dc-01",
+      "data_class": "confidential",
+      "environment": "dev",
+      "managed_by": "terraform",
+      "retention_period": "365_days"
+    },
+    "location": "US-CENTRAL1",
+    "name": "newaiproject-510015-appraiso-evidence-dev"
+  },
+  {
+    "labels": {
+      "category_id": "dc-12",
+      "data_class": "confidential",
+      "environment": "dev",
+      "managed_by": "terraform",
+      "retention_period": "30_days"
+    },
+    "location": "US-CENTRAL1",
+    "name": "newaiproject-510015-appraiso-quarantine-dev"
+  },
+  {
+    "location": "US-CENTRAL1",
+    "name": "newaiproject-510015-tfstate"
+  },
+  {
+    "location": "US",
+    "name": "newaiproject-510015_cloudbuild"
+  },
+  {
+    "labels": {
+      "used-by": "cloudrun"
+    },
+    "location": "US-CENTRAL1",
+    "name": "run-sources-newaiproject-510015-us-central1"
+  }
+]

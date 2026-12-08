@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 8.12 - Collect Service Provider Logs</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #0f2a4a; border-bottom: 2px solid #0f2a4a; padding-bottom: 10px; font-size: 26px; }
+  h2 { color: #1e3a8a; margin-top: 30px; font-size: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  .badge { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 4px; background: #e0f2fe; color: #0369a1; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+  th { background-color: #0f2a4a; color: white; }
+  tr:nth-child(even) { background-color: #f8fafc; }
+  .callout { background-color: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 20px 0; border-radius: 4px; }
+  code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+  <span class="badge">CIS Controls v8.1 — Safeguard 8.12 (IG3)</span>
+  <h1>Appraiso Enterprise Security Governance</h1>
+  <h2>CIS Control 8.12: Collect Service Provider Logs</h2>
+  <p><strong>Status:</strong> Active & Documented | <strong>Providers:</strong> GCP, Entra ID, Identity Platform, GitHub WIF, Vertex AI | <strong>SIEM:</strong> MSXI LevelBlue</p>
+  
+  <div class="callout">
+    <strong>Auditor Plain-English Definition:</strong><br>
+    Appraiso tracks audit telemetry from all external cloud, identity, and CI/CD service providers. Google Cloud System Events and Access Transparency logs are routed via native _Required sinks (400-day retention) and SIEM sinks. Dealership Identity Platform (MFA), Vertex AI, and GitHub WIF token exchange logs stream via Log Router to LevelBlue, while Corporate Entra ID SSO logs are ingested directly into LevelBlue under MSXI ownership.
+  </div>
+
+  <h2>1. Service Provider Log Inventory & Shared Responsibility</h2>
+  <table>
+    <tr><th>Service Provider</th><th>Log Stream</th><th>Events Captured</th><th>Owner</th></tr>
+    <tr><td><strong>Google Cloud Platform</strong></td><td>cloudaudit.googleapis.com/system_event</td><td>GCP-initiated infra maintenance & restarts</td><td>Appraiso (_Required)</td></tr>
+    <tr><td><strong>GCP Access Transparency</strong></td><td>cloudaudit.googleapis.com/access_transparency</td><td>Google staff access to project resources</td><td>MSXI Org + Appraiso</td></tr>
+    <tr><td><strong>GCP Identity Platform</strong></td><td>identitytoolkit.googleapis.com</td><td>Dealer TOTP MFA challenges & logins</td><td>Appraiso (SIEM Sink)</td></tr>
+    <tr><td><strong>Microsoft Entra ID</strong></td><td>Graph API Sign-In & Audit Logs</td><td>Enterprise & Dealer SSO, MFA & roles</td><td>MSXI IT / LevelBlue</td></tr>
+    <tr><td><strong>GitHub & WIF (STS)</strong></td><td>sts.googleapis.com / GitHub Audit</td><td>WIF OIDC token exchanges & repo changes</td><td>Appraiso + MSXI</td></tr>
+    <tr><td><strong>Google Cloud Vertex AI</strong></td><td>aiplatform.googleapis.com</td><td>AI damage analysis invocations & data reads</td><td>Appraiso (Data Access)</td></tr>
+  </table>
+
+  <h2>2. 1-Click Verification Command</h2>
+  <pre><code>powershell -ExecutionPolicy Bypass -File CIS8Files/CIS_8.12/scripts/audit_service_provider_logs.ps1 -ProjectId "newaiproject-510015"</code></pre>
+</body>
+</html>

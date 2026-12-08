@@ -1,0 +1,32 @@
+
+ 
+bucket Name - extensions - purpose 
+action-item-narratives - media,images - action item evidences
+amiimport - ignore
+appraiso-npd-logs - ignore
+appraiso_audit_reports - images - programme based logos 
+appraiso_dev_reference_documents - any kind of extensions - programme based guided docs
+asset-report-smart-audit-engine-npd - ignore
+assetsinventory - ignore
+audit_signed_bucket - images, pdfs - digital signatures, audit reports of an audit
+classificationdocuments - delte
+cloud-ai-platform-71842770-be8c-4e6c-89be-583387782044 - ignore
+daf_documents - pdfs - poc - guided docs of daf programme
+ford_italy_documents - pdfs - poc - guided docs of ford italy
+npdqdrant-backup - ignore
+pre_audit_document_zone_files - all extensions  - R1 - storing documents for pre audit zones
+qdrant-migration-bucket - ognore
+r1appraisosql - ignore
+run-sources-smart-audit-engine-npd-europe-west1 - ignore
+run-sources-smart-audit-engine-npd-us-east1 - ignore
+smart-audit-engine-npd-cloud-asset-inventory - ignore 
+smart-audit-engine-npd-daisy-bkt-europe-west3- ignore
+smart-audit-engine-npd-daisy-bkt-us - ignore
+smart-audit-engine-npd-sql-bucket - ignore
+smart-audit-engine-npd_cloudbuild - ignore
+smart-audit-multimedia-dev - all kind of extensions - poc + r1 - evidences under zonal instructions 
+smart-audit-report - pdfs, images -  poc- pdf, excel -poc - reports
+sql-server-audit-files - ignore
+testnew_bucket - ignore
+volvo_documents -pdfs - poc - guided docs for volvo
+volvo_documents_new pdfs - poc - guided docs for volvo

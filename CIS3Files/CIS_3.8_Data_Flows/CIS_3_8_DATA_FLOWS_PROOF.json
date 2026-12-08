@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-11-03T17:05:00.640851+00:00",
+  "safeguard": "CIS 3.8 - Document Data Flows",
+  "standard": "CIS Controls v8.1 Implementation Group 2 & 3",
+  "target_environments": [
+    "DEV (smart-audit-engine-npd)",
+    "UAT (smart-audit-engine-qa)",
+    "PROD (smart-audit-engine-prd)"
+  ],
+  "checks": [
+    {
+      "check": "Target State PPTX Deck Archival",
+      "description": "Appraiso Data Flows CIS 3.8.pptx archived in safeguard directory",
+      "status": "PASS",
+      "details": "File exists: True, Size: 157673 bytes"
+    },
+    {
+      "check": "30-Flow CSV Master Inventory",
+      "description": "Validation of 30 distinct target-state data flows and mandatory attributes",
+      "status": "PASS",
+      "details": {
+        "total_flows": 30,
+        "expected_count": 30,
+        "missing_flow_ids": [],
+        "missing_attributes_count": 0,
+        "decided_paths": 18,
+        "open_items": 12
+      }
+    },
+    {
+      "check": "Markdown Architecture Specification (Mermaid & Open Items)",
+      "description": "5 Mermaid diagrams, 12 tracked architecture open items, and annual review triggers",
+      "status": "PASS",
+      "details": {
+        "mermaid_diagrams": 5,
+        "expected_diagrams": 5,
+        "tracked_open_items": 12,
+        "expected_open_items": 12,
+        "has_annual_review_mandate": true
+      }
+    },
+    {
+      "check": "Plaintext Comprehensive Specification (Stores, Flows & Governance)",
+      "description": "Validation of CIS_3_DATA_FLOWS_AND_STORAGE_SPECIFICATION.txt",
+      "status": "PASS",
+      "details": {
+        "part_a_stores_present": true,
+        "part_b_flows_count": 30,
+        "part_c_decisions_count": 12
+      }
+    }
+  ],
+  "flows_summary": {
+    "total_flows": 30,
+    "decided_paths": 18,
+    "open_items": 12,
+    "required_dimensions_met": true
+  },
+  "overall_status": "PASS"
+}

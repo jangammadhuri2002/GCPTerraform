@@ -1,0 +1,16 @@
+Req_ID,Field_Name,GCP_JSON_Path,RFC_Standard,Data_Type,Mandatory_IG2,Sample_Rate,SIEM_Threat_Use_Case,Redaction_Rule
+URL-01,Request_URL,httpRequest.requestUrl,RFC 3986 Section 3,String,Yes,100%,Detect Path Traversal / SQLi / Malicious Query Strings,Strip/Redact auth tokens in query string
+URL-02,HTTP_Method,httpRequest.requestMethod,RFC 7231 Section 4,String,Yes,100%,Detect Verb Tampering & Unauthorized DELETE/PUT Methods,None
+URL-03,Client_IP,httpRequest.remoteIp,RFC 791 / RFC 2460,String,Yes,100%,Correlate Against Malicious IP Threat Feeds (OTX),None
+URL-04,Status_Code,httpRequest.status,RFC 7231 Section 6,Integer,Yes,100%,Flag Spikes in 401/403 (Brute Force) & 500 (App Crash/Exploit),None
+URL-05,Timestamp_UTC,timestamp,ISO 8601 UTC,Timestamp,Yes,100%,Chronological Forensic Event Reconstruction,None
+URL-06,User_Agent,httpRequest.userAgent,RFC 7231 Section 5.5.3,String,Yes,100%,Identify Automated Scanners (Nikto / Burp / sqlmap),None
+URL-07,Referer_URI,httpRequest.referer,RFC 7231 Section 5.5.2,String,Optional,100%,Detect CSRF / Phishing Origins / Domain Spoofing,Strip PII in referrer queries
+URL-08,Request_Size,httpRequest.requestSize,RFC 7230,Integer,Yes,100%,Identify Buffer Overflow / Volumetric Ingestion Attacks,None
+URL-09,Response_Size,httpRequest.responseSize,RFC 7230,Integer,Yes,100%,Detect Volumetric Data Exfiltration & Database Dumps,None
+URL-10,Latency_Seconds,httpRequest.latency,Performance Spec,String/Float,Yes,100%,Detect Time-Based Blind SQLi & DoS Bottlenecks,None
+URL-11,WAF_Outcome,jsonPayload.enforcedSecurityPolicy.outcome,Cloud Armor Spec,String,Yes,100%,Confirm Block Action (DENY) vs Allowed (ACCEPT),None
+URL-12,WAF_Rule_Priority,jsonPayload.enforcedSecurityPolicy.priority,Cloud Armor Spec,Integer,Yes,100%,Trace Specific OWASP Rule Triggered (e.g. 1000 SQLi),None
+URL-13,Backend_Service,resource.labels.backend_service_name,GCP Compute Spec,String,Yes,100%,Identify Targeted Microservice / Backend Endpoint,None
+URL-14,Cloud_Run_Service,resource.labels.service_name,Cloud Run Spec,String,Yes,100%,Identify Targeted Serverless Container Revision,None
+URL-15,TLS_Protocol,httpRequest.protocol,RFC 8446 (TLS 1.3),String,Yes,100%,Ensure Inbound Encryption Integrity & Modern Ciphers,None

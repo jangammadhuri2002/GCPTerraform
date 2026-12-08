@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 11.2 - Perform Automated Backups (SOP)</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; margin: 0; padding: 32px; background: #f8fafc; }
+  .container { max-width: 1150px; margin: 0 auto; background: #ffffff; padding: 36px 42px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #475569; text-transform: uppercase; }
+  h1 { color: #0f2a4a; margin: 6px 0 4px 0; font-size: 26px; }
+  .subtitle { color: #475569; font-style: italic; margin-bottom: 22px; }
+  h2 { color: #0f2a4a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 28px; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px 0; font-size: 13px; }
+  th { background: #0f2a4a; color: #ffffff; text-align: left; padding: 9px 10px; }
+  td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge-pass { display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  ul { line-height: 1.65; }
+  @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">Appraiso AI Vehicle Audit Platform — Security Governance</div>
+  <h1>CIS 11.2: Perform Automated Backups (SOP)</h1>
+  <div class="subtitle">CIS Critical Security Controls v8 / v8.1 — Safeguard 11.2 (Implementation Group 1)</div>
+
+  <table>
+    <tr><th style="width:28%;">Document Attribute</th><th>Value</th></tr>
+    <tr><td><strong>Document ID &amp; Version</strong></td><td><code>POL-SEC-CIS-11.2</code> (v1.0.0)</td></tr>
+    <tr><td><strong>Target GCP Scope</strong></td><td>DEV (<code>newaiproject-510015</code>), NPD (<code>smart-audit-engine-npd</code>), QA (<code>smart-audit-engine-qa</code>), PROD (<code>smart-audit-engine-prd</code>)</td></tr>
+    <tr><td><strong>Predefined Schedules</strong></td><td>Daily at 02:00 UTC (Cloud SQL &amp; Qdrant VM) | Real-Time Continuous (GCS Buckets &amp; Secrets)</td></tr>
+    <tr><td><strong>Implementation Method</strong></td><td>Method A (Day-1 Infrastructure as Code - Terraform First)</td></tr>
+    <tr><td><strong>Approval Status</strong></td><td><span class="badge-pass">APPROVED &amp; ACTIVE (CYCLE 1 BASELINE)</span></td></tr>
+  </table>
+
+  <h2>1. Predefined Schedule &amp; Frequency Standards</h2>
+  <table>
+    <tr><th>Asset</th><th>Frequency</th><th>Start Time</th><th>Retention</th><th>Automation Engine</th></tr>
+    <tr><td><strong>Cloud SQL Database</strong></td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups + 7d PITR</td><td>Cloud SQL Automated Backup Service</td></tr>
+    <tr><td><strong>Evidence Media Buckets</strong></td><td>Continuous</td><td>Real-Time</td><td>365d + 30d versions + 7d soft-delete</td><td>GCS Object Versioning + Soft Delete</td></tr>
+    <tr><td><strong>Signed Audit Reports</strong></td><td>Continuous</td><td>Real-Time</td><td>6 Years + 90d versions + 7d soft-delete</td><td>GCS Object Versioning + Retention Policy</td></tr>
+    <tr><td><strong>Qdrant Vector VM Disk</strong></td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Days Snapshots</td><td>GCE Disk Snapshot Schedule Policy</td></tr>
+    <tr><td><strong>Secret Manager Secrets</strong></td><td>Continuous</td><td>Real-Time</td><td>Permanent Active + Prior Versions</td><td>Secret Manager Automated Versioning</td></tr>
+    <tr><td><strong>Terraform Remote State</strong></td><td>Continuous</td><td>Real-Time</td><td>30d noncurrent versions + 7d soft-delete</td><td>GCS Object Versioning Engine</td></tr>
+  </table>
+
+  <h2>2. Complete Asset Automated Backup Schedule Matrix</h2>
+  <table>
+    <tr><th>ID</th><th>Asset Name</th><th>Type</th><th>Schedule</th><th>Time</th><th>Retention</th><th>Engine</th><th>Alerting</th></tr>
+    <tr><td><strong>DC-02</strong></td><td>Dealership Users &amp; Identity (PII)</td><td>Cloud SQL (MS SQL)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups (30 Days)</td><td>Cloud SQL Automated Backup Engine</td><td>Cloud Monitoring Alert (cloudsql.googleapis.com/database/backup/failure)</td></tr>
+<tr><td><strong>DC-03 / DC-18</strong></td><td>Dealer Master Directory</td><td>Cloud SQL (MS SQL)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups (30 Days)</td><td>Cloud SQL Automated Backup Engine</td><td>Cloud Monitoring Alert (cloudsql.googleapis.com/database/backup/failure)</td></tr>
+<tr><td><strong>DC-04</strong></td><td>Appraisal Metadata &amp; Jobs</td><td>Cloud SQL (MS SQL)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups (30 Days)</td><td>Cloud SQL Automated Backup Engine</td><td>Cloud Monitoring Alert (cloudsql.googleapis.com/database/backup/failure)</td></tr>
+<tr><td><strong>DC-07</strong></td><td>AI Damage Findings &amp; Severity Details</td><td>Cloud SQL (MS SQL)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups (30 Days)</td><td>Cloud SQL Automated Backup Engine</td><td>Cloud Monitoring Alert (cloudsql.googleapis.com/database/backup/failure)</td></tr>
+<tr><td><strong>DC-06 / DC-22</strong></td><td>Markets &amp; Auditor Staff Directory</td><td>Cloud SQL (MS SQL)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Backups (30 Days)</td><td>Cloud SQL Automated Backup Engine</td><td>Cloud Monitoring Alert (cloudsql.googleapis.com/database/backup/failure)</td></tr>
+<tr><td><strong>DC-01</strong></td><td>Vehicle Photo &amp; Video Evidence</td><td>Cloud Storage (GCS)</td><td>Continuous (On Write/Edit/Delete)</td><td>Real-Time</td><td>365d Active + 30d Noncurrent (3 versions) + 7d Soft Delete</td><td>GCS Object Versioning + Soft Delete Engine</td><td>Cloud Monitoring GCS API 4xx/5xx Alert</td></tr>
+<tr><td><strong>DC-09</strong></td><td>Signed Audit PDF Reports &amp; Signatures</td><td>Cloud Storage (GCS)</td><td>Continuous (On Write/Edit/Delete)</td><td>Real-Time</td><td>6 Years (2190 Days) + 90d Noncurrent Versions</td><td>GCS Object Versioning + Retention Policy</td><td>Cloud Monitoring GCS API Error Alert</td></tr>
+<tr><td><strong>DC-05</strong></td><td>AI Multimodal Vector Embeddings</td><td>GCE Persistent SSD (Qdrant)</td><td>Daily Automated</td><td>02:00 UTC</td><td>30 Days Snapshots</td><td>GCP Compute Resource Policy Snapshot Schedule</td><td>Cloud Monitoring Disk Snapshot Failure Alert</td></tr>
+<tr><td><strong>DC-05-BKP</strong></td><td>Qdrant Collection Export Backup Bucket</td><td>Cloud Storage (GCS)</td><td>Daily Automated</td><td>03:00 UTC</td><td>90 Days Retention + 7d Soft Delete</td><td>Qdrant Automated Snapshot API + GCS Sync</td><td>Cloud Function / Cron Job Error Notification</td></tr>
+<tr><td><strong>DC-SQL-BKP</strong></td><td>Cloud SQL Export Backup Storage</td><td>Cloud Storage (GCS)</td><td>Daily / Weekly Automated</td><td>03:30 UTC</td><td>90 Days Retention</td><td>Cloud SQL Export Automation to GCS</td><td>Cloud Monitoring Storage Bucket Event Alert</td></tr>
+<tr><td><strong>DC-08</strong></td><td>Appraiso Runtime Secrets &amp; API Keys</td><td>Google Secret Manager</td><td>Continuous (On Secret Write/Update)</td><td>Real-Time</td><td>Permanent Active &amp; Retained Prior Versions</td><td>Secret Manager Automated Versioning Engine</td><td>Pub/Sub Secret Rotation Notification Topic</td></tr>
+<tr><td><strong>DC-11</strong></td><td>Terraform Remote State Files</td><td>Cloud Storage (GCS)</td><td>Continuous (On State Change)</td><td>Real-Time</td><td>30 Days Noncurrent Versions + 7d Soft Delete</td><td>GCS Object Versioning Engine</td><td>GCS Object Deletion Audit Alert</td></tr>
+<tr><td><strong>IAC-01</strong></td><td>Terraform IaC &amp; CI/CD Pipelines</td><td>GitHub Repository</td><td>Continuous (On Commit/Merge)</td><td>Real-Time</td><td>Full Immutable Git Commit History</td><td>Git Distributed Version Control Engine</td><td>GitHub Actions Workflow Failure Email</td></tr>
+<tr><td><strong>DC-21-DOCS</strong></td><td>OEM Program Reference Documents</td><td>Cloud Storage (GCS)</td><td>Continuous (On Document Upload)</td><td>Real-Time</td><td>Active OEM Program Duration + 7d Soft Delete</td><td>GCS Object Versioning + Soft Delete</td><td>GCS API Alert</td></tr>
+<tr><td><strong>DC-21</strong></td><td>OEM Brand Logos &amp; Static Assets</td><td>Cloud Storage (GCS)</td><td>Continuous (On Asset Change)</td><td>Real-Time</td><td>7 Days Soft Delete Recovery Window</td><td>GCS Soft Delete Policy</td><td>GCS API Alert</td></tr>
+<tr><td><strong>DC-12</strong></td><td>Quarantine Uploads &amp; Malware Staging</td><td>Cloud Storage (GCS)</td><td>Continuous (7-Day Soft Delete)</td><td>Real-Time</td><td>7 Days Soft Delete (30-day auto-purge age)</td><td>GCS Soft Delete Engine</td><td>Quarantine Event Alert</td></tr>
+  </table>
+
+  <h2>3. Automated Backup Failure Alerting</h2>
+  <ul>
+    <li><strong>Cloud SQL Backup Failures:</strong> Log-based alert on <code>protoPayload.methodName="cloudsql.instances.backupRun"</code> severity &gt;= ERROR.</li>
+    <li><strong>GCE Snapshot Failures:</strong> Metric alert on <code>compute.googleapis.com/disk/snapshot_schedule_policy_status</code>.</li>
+    <li><strong>Alert SLA:</strong> Automated notification dispatched to DevOps/Platform team within 15 minutes.</li>
+  </ul>
+
+  <h2>4. Annual Executive Approval Record</h2>
+  <table>
+    <tr><th>Cycle</th><th>Review Date</th><th>Reviewed By</th><th>Approved By</th><th>Status</th></tr>
+    <tr><td>Cycle 1 (Initial)</td><td>November 13, 2026</td><td>Cloud Security Engineering Lead</td><td>Head of Information Security &amp; Compliance</td><td><span class="badge-pass">COMPLIANT &amp; RATIFIED</span></td></tr>
+  </table>
+</div>
+</body>
+</html>

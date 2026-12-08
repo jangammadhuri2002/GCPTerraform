@@ -1,0 +1,5 @@
+# ==============================================================================
+# APPRAISO APPLICATION DEPENDENCIES (CIS 7.4 AUTOMATED PATCH MANAGEMENT)
+# Monitored by GitHub Dependabot for Automated Security Updates
+# ==============================================================================
+google-cloud-storage>=2.14.0

@@ -52,7 +52,7 @@ fi
 for BUCKET in $BUCKETS; do
   echo "----------------------------------------------------------"
   echo "Lifecycle Rules for gs://${BUCKET}:"
-  gcloud storage buckets describe "gs://${BUCKET}" --format="json(lifecycle.rule)"
+  gcloud storage buckets describe "gs://${BUCKET}" --format="json(lifecycle_config.rule)"
 done
 
 echo ""

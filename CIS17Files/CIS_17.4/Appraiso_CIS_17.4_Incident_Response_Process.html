@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso (MSX International / MSXI) - CIS 17.4 Deliverable</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 40px; color: #222; }
+  h1 { color: #1a497c; border-bottom: 2px solid #1a497c; padding-bottom: 8px; }
+  h2 { color: #2a6496; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+  th { background-color: #1a497c; color: white; }
+  tr:nth-child(even) { background-color: #f9f9f9; }
+  .pass { color: #1e7e34; font-weight: bold; }
+  .meta { background: #f0f4f8; padding: 15px; border-left: 4px solid #1a497c; margin-bottom: 25px; }
+</style>
+</head>
+<body>
+<h1>Appraiso (MSX International / MSXI)</h1>
+<h2>CIS 17.4: Establish and Maintain an Incident Response Process</h2>
+<div class="meta">
+  <strong>Policy ID:</strong> POL-SEC-CIS-17.4 | <strong>Status:</strong> APPROVED & ACTIVE | <strong>Scope:</strong> newaiproject-510015<br>
+  <strong>Effective Date:</strong> November 18, 2026 | <strong>Next Review:</strong> November 18, 2027 | <strong>Generated:</strong> 2026-11-23 14:06 UTC
+</div>
+
+<h2>1. Executive Summary</h2>
+<p>Formal incident response process and technical lifecycle maintained in compliance with CIS Controls v8 Safeguard 17.4 (IG2).</p>
+
+<h2>2. Six-Phase Incident Response Lifecycle Matrix</h2>
+<table>
+  <tr><th>Phase ID</th><th>Phase Name</th><th>GCP Technical Actions</th><th>Responsible Role</th><th>Target SLA</th></tr>
+  <tr><td>IR-PHASE-1</td><td>Preparation</td><td>Maintain 365-day locked audit sinks, automated Cloud Monitoring tripwires, WIF keyless pipelines, least-privilege IAM, and offline contact directories</td><td>Head of Cloud Security + Lead DevOps</td><td>Continuous / Pre-incident</td></tr>
+  <tr><td>IR-PHASE-2</td><td>Identification & Triage</td><td>Receive automated alerts or user reports, verify authenticity, assess blast radius, assign incident ID, declare severity tier (Tier 0-3)</td><td>Incident Commander (Head of Cloud Security)</td><td>< 15 minutes of intake</td></tr>
+  <tr><td>IR-PHASE-3</td><td>Containment</td><td>Isolate compromised assets: disable rogue service accounts, revoke WIF pool provider bindings, snapshot Qdrant VM disk, restrict Cloud SQL to private VPC</td><td>Incident Commander + Lead DevOps Engineer</td><td>< 1 hour (Tier 1) / < 4 hours (Tier 2)</td></tr>
+  <tr><td>IR-PHASE-4</td><td>Eradication</td><td>Purge root cause: delete rogue keys, rotate Secret Manager secrets (DB passwords, Mailgun keys), redeploy clean container digest from Artifact Registry</td><td>Lead DevOps + Backend Application Developer</td><td>< 4 hours (Tier 1) / < 24 hours (Tier 2)</td></tr>
+  <tr><td>IR-PHASE-5</td><td>Recovery</td><td>Restore data integrity: Cloud SQL Point-in-Time Recovery (PITR) to clean timestamp, GCS Soft-Delete restore, DBCC CHECKDB integrity verification, smoke tests</td><td>Lead DevOps + Database Lead + Backend Developer</td><td>RTO <= 4h (Cloud SQL) / RTO <= 8h (GCS evidence)</td></tr>
+  <tr><td>IR-PHASE-6</td><td>Lessons Learned</td><td>Conduct blameless post-mortem review, document timeline and root cause (5-Why), assign preventive remediation items, update Terraform IaC</td><td>Incident Commander + MSXI Data Governance Officer</td><td>Within 15 business days of incident closure</td></tr>
+</table>
+
+<h2>3. Statutory Compliance Notification Mandates</h2>
+<ul>
+  <li><strong>CERT-In (India CSIRT):</strong> Mandatory report within 6 hours.</li>
+  <li><strong>GDPR (European Operations):</strong> Mandatory notice within 72 hours of confirmed PII breach.</li>
+  <li><strong>India DPDP Act (2023):</strong> Notice without delay to Data Protection Board.</li>
+  <li><strong>Cyber Insurance Carrier:</strong> Notice within 24 hours.</li>
+</ul>
+
+<h2>4. Auditor Verification Evidence Matrix</h2>
+<table>
+  <tr><th>Requirement</th><th>Control Check</th><th>Status</th><th>Auditor Proof Details</th></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Policy document POL-SEC-CIS-17.4 exists and is APPROVED & ACTIVE</td><td class='pass'>PASS</td><td>Policy present in CIS_17.4/ with Document ID POL-SEC-CIS-17.4, approved Cycle 1 baseline</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Full 6-phase response lifecycle defined (Preparation to Lessons Learned)</td><td class='pass'>PASS</td><td>All 6 standard phases cataloged with specific GCP actions, tools, time targets, and outputs</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Operational roles and containment authority clearly assigned</td><td class='pass'>PASS</td><td>Incident Commander, Lead DevOps, Backend Dev, and Governance roles documented</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Appraiso GCP containment playbooks defined for IAM, WIF, Cloud SQL, and Qdrant</td><td class='pass'>PASS</td><td>Concrete containment procedures for service account disablement, WIF lock, and VM isolation</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Statutory breach notification windows documented (CERT-In <6h, GDPR <72h, DPDP, TISAX)</td><td class='pass'>PASS</td><td>Section 5 defines mandatory external reporting timeframes and contact channels</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Structured internal and external communication escalation tree defined</td><td class='pass'>PASS</td><td>Section 6 defines war room protocol, executive briefing paths, and PR/client guidelines</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Live responder checklist present covering all response phases</td><td class='pass'>PASS</td><td>Interactive checklist template present with checkboxes and forensic preservation steps</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Annual review record present with APPROVED & ACTIVE status</td><td class='pass'>PASS</td><td>Cycle 1 Initial Baseline ratified on 2026-11-18 with 12-month review cadence</td></tr>
+  <tr><td>CIS 17.4 - Incident Response Process</td><td>Executive Word (.docx) and printable HTML reports generated</td><td class='pass'>PASS</td><td>Official executive Word document and printable HTML audit reports compiled</td></tr>
+</table>
+</body>
+</html>

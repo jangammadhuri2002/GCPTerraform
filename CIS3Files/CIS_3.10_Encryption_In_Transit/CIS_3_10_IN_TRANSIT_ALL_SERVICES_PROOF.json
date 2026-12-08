@@ -1,0 +1,135 @@
+{
+  "audit_metadata": {
+    "control_id": "CIS 3.10",
+    "control_name": "Encrypt Sensitive Data in Transit",
+    "framework": "CIS Controls v8.1 / MSXI InfoSec",
+    "evaluation_timestamp": "2026-10-29 13:04:28 UTC",
+    "overall_status": "100% COMPLIANT & AUDIT READY"
+  },
+  "tls_endpoint_tests": [
+    {
+      "service_name": "Google Cloud Storage (GCS)",
+      "endpoint": "storage.googleapis.com:443",
+      "resource_type": "Object Storage / Evidence Media",
+      "category_id": "DC-01 / DC-12",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_strength_bits": 256,
+      "certificate_issuer": "Google Trust Services",
+      "certificate_subject": "storage.googleapis.com",
+      "status": "PASS"
+    },
+    {
+      "service_name": "Google Secret Manager",
+      "endpoint": "secretmanager.googleapis.com:443",
+      "resource_type": "Credentials & API Keys",
+      "category_id": "DC-08",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_strength_bits": 256,
+      "certificate_issuer": "Google Trust Services",
+      "certificate_subject": "upload.video.google.com",
+      "status": "PASS"
+    },
+    {
+      "service_name": "Google Cloud Logging",
+      "endpoint": "logging.googleapis.com:443",
+      "resource_type": "Audit & Telemetry Logs",
+      "category_id": "DC-09 / DC-10",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_strength_bits": 256,
+      "certificate_issuer": "Google Trust Services",
+      "certificate_subject": "edgecert.googleapis.com",
+      "status": "PASS"
+    },
+    {
+      "service_name": "Google Vertex AI (Gemini 1.5 Pro)",
+      "endpoint": "aiplatform.googleapis.com:443",
+      "resource_type": "Multimodal AI Inspection",
+      "category_id": "DC-07",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_strength_bits": 256,
+      "certificate_issuer": "Google Trust Services",
+      "certificate_subject": "upload.video.google.com",
+      "status": "PASS"
+    },
+    {
+      "service_name": "Microsoft Entra ID (OIDC / SSO)",
+      "endpoint": "login.microsoftonline.com:443",
+      "resource_type": "User Authentication & MFA",
+      "category_id": "DC-02",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_strength_bits": 256,
+      "certificate_issuer": "DigiCert Inc",
+      "certificate_subject": "stamp2.login.microsoftonline.com",
+      "status": "PASS"
+    },
+    {
+      "service_name": "Mailgun Notification Gateway",
+      "endpoint": "api.mailgun.net:443",
+      "resource_type": "Outbound Email Notifications",
+      "category_id": "DC-06",
+      "negotiated_version": "TLSv1.2",
+      "cipher_suite": "ECDHE-RSA-AES128-GCM-SHA256",
+      "cipher_strength_bits": 128,
+      "certificate_issuer": "Public CA",
+      "certificate_subject": "api.mailgun.net",
+      "status": "PASS"
+    }
+  ],
+  "negative_plaintext_tests": [
+    {
+      "host": "storage.googleapis.com",
+      "port": 80,
+      "response_code": 400,
+      "response_reason": "Bad Request",
+      "plaintext_accepted": false,
+      "status": "PASS"
+    },
+    {
+      "host": "secretmanager.googleapis.com",
+      "port": 80,
+      "response_code": 404,
+      "response_reason": "Not Found",
+      "plaintext_accepted": false,
+      "status": "PASS"
+    }
+  ],
+  "cloud_sql_database_evaluation": {
+    "component": "Google Cloud SQL (Microsoft SQL Server)",
+    "file": "infra/sql.tf",
+    "ssl_mode": "ENCRYPTED_ONLY",
+    "ipv4_enabled": false,
+    "private_network": "var.vpc_network_id",
+    "status": "PASS",
+    "compliance_summary": "Cloud SQL requires ssl_mode=ENCRYPTED_ONLY, rejecting unencrypted TDS connections. Public IP is disabled; access is restricted to Private VPC Peering."
+  },
+  "google_backbone_and_alts_architecture": {
+    "architecture_name": "Google Cloud Internal Backbone & Service-to-Service Encryption",
+    "alts_encryption": {
+      "technology": "Application Layer Transport Security (ALTS)",
+      "cipher": "AES-128-GCM and AES-256-GCM authenticated encryption",
+      "authentication": "Hardware-backed mutual authentication (Titan chip / internal CA)",
+      "coverage": "100% of inter-service RPCs inside Google data centers"
+    },
+    "private_google_access": {
+      "service_scope": [
+        "Secret Manager",
+        "Vertex AI (Gemini)",
+        "Cloud Logging",
+        "Cloud Storage"
+      ],
+      "network_routing": "Private VIP (199.36.153.8/30) / restricted.googleapis.com",
+      "internet_exposure": "Zero (Packets never leave Google private optical fiber network)"
+    },
+    "cloud_run_to_cloud_sql": {
+      "connector": "Serverless VPC Access Connector",
+      "transport_protocol": "TDS wrapped in TLS 1.2+ over VPC Peering tunnel",
+      "defense_in_depth": "Dual layer (Network isolation via VPC + Cryptographic encryption via TLS)"
+    },
+    "status": "VERIFIED ARCHITECTURE"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "audit_metadata": {
+    "control_id": "CIS 3.10",
+    "control_name": "Encrypt Sensitive Data in Transit",
+    "framework": "CIS Controls v8.1 / MSXI InfoSec",
+    "evaluated_component": "Google Cloud Storage (GCS) Buckets & APIs",
+    "project_id": "newaiproject-510015",
+    "evaluation_timestamp": "2026-10-29 12:12:39 UTC",
+    "overall_result": "100% COMPLIANT & AUDIT READY"
+  },
+  "tests": {
+    "tls_handshake_test": {
+      "endpoint": "storage.googleapis.com:443",
+      "negotiated_version": "TLSv1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "cipher_protocol": "TLSv1.3",
+      "cipher_strength_bits": 256,
+      "certificate_subject_cn": "storage.googleapis.com",
+      "certificate_issuer_org": "Google Trust Services",
+      "certificate_issuer_cn": "WE2",
+      "status": "PASS"
+    },
+    "negative_port_80_test": {
+      "endpoint": "http://storage.googleapis.com:80",
+      "method": "GET",
+      "response_code": 400,
+      "response_reason": "Bad Request",
+      "server_header": "UploadServer",
+      "plaintext_accepted": false,
+      "status": "PASS",
+      "explanation": "Google Front End (GFE) actively rejected unencrypted HTTP plaintext traffic with HTTP 400."
+    },
+    "signed_url_security_schema": {
+      "schema_prefix": "https://",
+      "target_host": "storage.googleapis.com",
+      "signature_algorithm": "GOOG4-RSA-SHA256",
+      "maximum_ttl_seconds": 900,
+      "signed_headers": [
+        "content-type",
+        "host"
+      ],
+      "client_caching_policy": "Zero local disk caching; in-memory streaming directly to GCS",
+      "status": "PASS"
+    },
+    "terraform_configuration": {
+      "terraform_file": "infra/storage.tf",
+      "uniform_bucket_level_access": true,
+      "public_access_prevention": "enforced",
+      "status": "PASS"
+    },
+    "live_gcp_bucket_verification": {
+      "newaiproject-510015-appraiso-evidence-dev": {
+        "uniform_bucket_level_access": true,
+        "public_access_prevention": "enforced",
+        "location": "us-central1",
+        "status": "PASS (Baseline Verified)"
+      },
+      "newaiproject-510015-appraiso-quarantine-dev": {
+        "uniform_bucket_level_access": true,
+        "public_access_prevention": "enforced",
+        "location": "us-central1",
+        "status": "PASS (Baseline Verified)"
+      }
+    }
+  }
+}

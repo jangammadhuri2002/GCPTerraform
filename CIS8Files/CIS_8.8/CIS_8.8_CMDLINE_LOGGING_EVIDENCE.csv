@@ -1,0 +1,6 @@
+﻿"CheckId","Component","Requirement","ObservedState","Status","Remediation"
+"CMD-AUD-01","Compute Engine Infrastructure","OS Command Line Auditing (auditd / Event 4688)","No persistent VMs deployed (Serverless Cloud Run architecture active)","READY","When deploying VMs, apply cis8_8_auditd.rules (Linux) or enable_powershell_scriptblock_logging.reg (Windows)."
+"CMD-AUD-02","Serverless Container Jobs","Container Entrypoint & Command Execution Auditing","No Cloud Run Jobs provisioned in dev project. Audit pipeline configured.","READY","Cloud Run Job executions are automatically audited under protoPayload.methodName = run.jobs.run."
+"CMD-AUD-03","GCP Cloud Audit Logs (CLI/API)","Capture Administrative CLI Invocations","Admin Activity logs enabled by default in _Required sink","PASS","None"
+"CMD-AUD-04","Log Router Command Sink","Streams Command-Line Logs to SIEM Pub/Sub","Dedicated sink not yet deployed. Default sink routes to _Default bucket.","READY","Deploy sink via enable_command_line_logging.ps1 -Live or Terraform."
+"CMD-AUD-05","Host Process Telemetry","Live OS Process Execution Telemetry","No VM instances currently generating OS auditd/winevt streams in dev project","READY","Upon VM provisioning with Cloud Ops Agent, streams will route automatically."

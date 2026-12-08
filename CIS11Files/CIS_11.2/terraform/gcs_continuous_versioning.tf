@@ -1,0 +1,77 @@
+# ==============================================================================
+# CIS 11.2 DAY-1 TEMPLATE: Cloud Storage Continuous Object Versioning
+# Enforces real-time automatic backup of every object on write/edit/delete.
+# ==============================================================================
+
+locals {
+  appraiso_backup_buckets = {
+    "evidence" = {
+      name                 = "${var.project_id}-appraiso-evidence-${var.environment}"
+      data_class           = "confidential"
+      category_id          = "dc-01"
+      noncurrent_keep_days = 30
+      versions_to_keep     = 3
+    }
+    "audit-reports" = {
+      name                 = "${var.project_id}-appraiso-audit-reports-${var.environment}"
+      data_class           = "confidential"
+      category_id          = "dc-09"
+      noncurrent_keep_days = 90
+      versions_to_keep     = 5
+    }
+    "reference-docs" = {
+      name                 = "${var.project_id}-appraiso-reference-docs-${var.environment}"
+      data_class           = "internal"
+      category_id          = "dc-21"
+      noncurrent_keep_days = 30
+      versions_to_keep     = 3
+    }
+    "tfstate" = {
+      name                 = "${var.project_id}-tfstate"
+      data_class           = "internal"
+      category_id          = "dc-11"
+      noncurrent_keep_days = 30
+      versions_to_keep     = 10
+    }
+  }
+}
+
+resource "google_storage_bucket" "continuous_versioned_buckets" {
+  for_each      = local.appraiso_backup_buckets
+  name          = each.value.name
+  location      = var.region
+  storage_class = "STANDARD"
+
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  # CIS 11.2: Real-time automated object backup via Object Versioning
+  versioning {
+    enabled = true
+  }
+
+  # CIS 11.2: Accidental purge protection (7-day recovery window)
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
+
+  lifecycle_rule {
+    action {
+      type = "Delete"
+    }
+    condition {
+      num_newer_versions         = each.value.versions_to_keep
+      days_since_noncurrent_time = each.value.noncurrent_keep_days
+    }
+  }
+
+  labels = {
+    environment       = var.environment
+    data_class        = each.value.data_class
+    category_id       = each.value.category_id
+    cis_control_scope = "cis-11-2-automated-backups"
+    backup_mode       = "continuous-versioning"
+    public_access     = "no"
+    managed_by        = "terraform"
+  }
+}

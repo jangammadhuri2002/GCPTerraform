@@ -1,0 +1,7 @@
+﻿"CheckId","Component","Requirement","ObservedState","Status","Remediation"
+"RET-AUD-01","Cloud Logging Bucket: _Default","Hot Tier Operational Retention >= 30 Days","Configured Retention: 30 Days","PASS","None"
+"RET-AUD-01","Cloud Logging Bucket: _Required","Hot Tier Operational Retention >= 30 Days","Configured Retention: 400 Days","PASS","None"
+"RET-AUD-02","Archive Bucket Framework","Centralized 400-Day Immutable Retention Bucket","Dedicated long-term archive bucket not yet deployed in dev. Terraform blueprint ready.","READY","Deploy google_storage_bucket.audit_log_archive_bucket via Terraform in smart-audit-engine-prd."
+"RET-AUD-03","GCS Lifecycle Rules","Hot -> Nearline (30d) -> Coldline (90d) -> Purge (400d)","Defined in Terraform blueprint (Age 30 -> Nearline, Age 90 -> Coldline, Age 400 -> Delete)","PASS","None"
+"RET-AUD-04","Log Router Archive Sink","Streams Audit Logs to Long-Term Storage or SIEM","Custom archive sink not yet deployed. Default sinks active.","READY","Deploy sk-appraiso-audit-archive-to-gcs via Terraform."
+"RET-AUD-05","Legal Hold Protocol","Capability to Suspend Automated Deletion for Active Litigation","SOP & Automated Utility manage_legal_hold.ps1 active and verified","PASS","None"

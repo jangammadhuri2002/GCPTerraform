@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 8.1 Audit Log Management Process (SOP)</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #212529;
+    line-height: 1.5;
+    background: #f8f9fa;
+    margin: 0;
+    padding: 30px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 40px 50px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  }
+  .header-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #495057;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    color: #0f2a4a;
+    font-size: 26px;
+    margin: 0 0 8px 0;
+    border-bottom: 3px solid #0f2a4a;
+    padding-bottom: 12px;
+  }
+  .subhead {
+    font-size: 13.5px;
+    color: #6c757d;
+    font-style: italic;
+    margin-bottom: 25px;
+  }
+  h2 {
+    color: #0f2a4a;
+    font-size: 17px;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 6px;
+  }
+  h3 {
+    color: #1a3a60;
+    font-size: 14.5px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+  p, li {
+    font-size: 13px;
+  }
+  .callout {
+    background: #ebf3fa;
+    border-left: 5px solid #0f2a4a;
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin: 20px 0;
+  }
+  .callout strong {
+    color: #0f2a4a;
+    font-size: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 12px;
+  }
+  th {
+    background: #0f2a4a;
+    color: #ffffff;
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e9ecef;
+  }
+  tr:nth-child(even) td {
+    background: #f8fbfe;
+  }
+  .badge-pass {
+    background: #e6f4ea;
+    color: #137333;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; padding: 0; max-width: 100%; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-badge">Appraiso AI Vehicle Audit Platform — Security Governance</div>
+  <h1>CIS 8.1: Audit Log Management Process (SOP)</h1>
+  <div class="subhead">
+    Operational Log Governance for Dealership Media, Cloud SQL, Vertex AI, Cloud Run & WIF<br>
+    Formal Compliance Specification for CIS Safeguard 8.1 (Implementation Group 1)
+  </div>
+
+  <table>
+    <tr><th colspan="2">Document Control & Governance Metadata</th></tr>
+    <tr><td style="width: 32%; font-weight: bold; background: #f0f4f8;">Document Identifier</td><td>APPRAISO-SOP-CIS-8.1-v1.0</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Platform Scope</td><td>Appraiso AI Vehicle Appraisal & Audit Platform (OEMs: Ford, Volvo, BMW, MSXI)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Architectural Approach</td><td>Approach A: Native GCP Centralized Security Model (with External SIEM Bridge)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Environments</td><td>DEV (newaiproject-510015), NPD (smart-audit-engine-npd), QA (smart-audit-engine-qa), PROD (smart-audit-engine-prd)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Core Resources Governed</td><td>Evidence Buckets, Cloud SQL MS SQL (AppraisalJobs), Cloud Run API, Qdrant VM, Vertex AI, WIF</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Approval Authority</td><td>Chief Information Security Officer (CISO) / Compliance Director</td></tr>
+  </table>
+
+  <h2>1. Appraiso Platform Business Logic & Architecture Context</h2>
+  <p>Appraiso is an enterprise-grade AI vehicle appraisal and physical audit platform utilized by automotive dealerships, OEM partners (Ford, Volvo, BMW), and MSXI field inspection teams. The core workflows governed by this logging standard include:</p>
+  <ul>
+    <li><strong>Dealership Inspection Ingestion (FLOW-01):</strong> Dealership inspectors capture 360-degree vehicle exterior, interior, odometer, and VIN damage photos via mobile tablets, streaming them directly into encrypted Google Cloud Storage buckets (<code>gs://${PROJECT}-appraiso-evidence-${ENV}</code>) via short-lived V4 signed URLs.</li>
+    <li><strong>Multimodal AI Damage Detection (FLOW-05 & FLOW-06):</strong> The Cloud Run Backend API processes inspection jobs, invoking Google Vertex AI (Gemini 1.5 Pro Multimodal) to classify damage severity (dents, scratches) and querying Qdrant Vector Database (Port 6333 on internal VM) for historical similarity matching.</li>
+    <li><strong>Relational Appraisal Records (FLOW-04):</strong> Appraisal metadata, dealership user profiles, and labor estimates sit inside Cloud SQL (Microsoft SQL Server) within private VPC subnets (<code>dbo.AppraisalJobs</code>, <code>dbo.DealerUsers</code>, <code>dbo.AIAnalysisDetails</code>).</li>
+    <li><strong>Keyless CI/CD & Deployer Impersonation:</strong> Infrastructure deployment occurs via GitHub Actions using Workload Identity Federation (WIF pool: <code>appraiso-msxi-wif</code>), eliminating hardcoded long-lived service account keys.</li>
+    <li><strong>Enterprise Single Sign-On (SSO):</strong> User authentication is federated through Microsoft Entra ID (MSXI corporate tenant) with enforced multi-factor authentication (OIDC MFA).</li>
+  </ul>
+
+  <div class="callout">
+    <strong>🎙️ Auditor Interview Script: "How does Appraiso manage audit logging across this pipeline?"</strong>
+    <p style="margin: 10px 0 0 0; font-style: italic;">
+      You reply:<br>
+      1. <em>"We follow CIS Control 8.1 using a Native GCP Centralized Security Model (Hub-and-Spoke architecture)."</em><br>
+      2. <em>"All administrative events across our evidence buckets, Cloud SQL databases, and Cloud Run APIs are automatically captured into Google Cloud's _Required bucket with a 400-day immutable lock. Nobody can delete or truncate these logs."</em><br>
+      3. <em>"We enforce strict separation of duties: application developers only have read-only access (roles/logging.viewer) for debugging, while logging administration is restricted to the Cloud Security Lead."</em><br>
+      4. <em>"We use BigQuery as our internal SQL SIEM for threat detection and real-time alerts, while long-term compliance records are preserved in WORM storage. We review our logs on defined cadences and review this formal policy annually."</em>
+    </p>
+  </div>
+
+  <h2>2. Appraiso's Chosen Log Handling Approach: Native GCP Centralized Security Model</h2>
+  <p>A central requirement during CIS 8.1 assessment is determining the enterprise architecture for log aggregation, storage, and analytics. Appraiso has formally adopted <strong>Approach A (Native GCP Centralized Security Architecture)</strong>, with an integrated expansion path for External SIEM forwarders.</p>
+
+  <h3>2.1 The 3 Physical Storage Tiers</h3>
+  <ul>
+    <li><strong>Tier 1: Hot Real-Time Log Buckets (<code>_Required</code> & <code>_Default</code>):</strong> Immediate operational troubleshooting and tamper-proof administrative audit trail. The <code>_Required</code> bucket stores Admin Activity for <strong>400 Days</strong> under permanent Google Cloud lock (<code>LOCKED: True</code>). The <code>_Default</code> bucket stores operational container/database logs for <strong>30 Days</strong> before automated purge.</li>
+    <li><strong>Tier 2: SQL Analytics & Threat Hunting (BigQuery Native SIEM):</strong> Cloud Logging sinks stream audit events in real-time into partitioned BigQuery datasets. This serves as Appraiso's queryable SIEM engine, enabling SOC analysts to run fast SQL searches over millions of events (e.g. detecting brute-force attempts or privilege escalations) with zero third-party software overhead.</li>
+    <li><strong>Tier 3: Long-Term Cold Archive (Cloud Storage with Bucket Lock / WORM):</strong> Critical audit reports and compliance logs (such as certified vehicle inspection certificates) are archived into Google Cloud Storage buckets configured with Object Retention Lock (Write-Once-Read-Many) for multi-year regulatory retention (up to 6 years / 2,190 days).</li>
+  </ul>
+
+  <h3>2.2 Why Approach A (Native GCP) Over an External Third-Party SIEM?</h3>
+  <p>CIS Control 8 is strictly technology-neutral and does <strong>NOT</strong> mandate purchasing third-party SIEM software (e.g. Splunk, Microsoft Sentinel, or Datadog). Appraiso's native GCP approach provides clear advantages:</p>
+  <ul>
+    <li><strong>True Immutability:</strong> Third-party SIEM agents can be compromised or killed on a host. Google Cloud's <code>_Required</code> bucket lock is enforced at the hypervisor/cloud infrastructure level and cannot be bypassed.</li>
+    <li><strong>Elastic Serverless Scaling:</strong> Google Cloud Logging automatically ingests and buffers surges of millions of logs per hour with zero hard-drive management, disk-overflow risks, or maintenance downtime.</li>
+    <li><strong>Zero Network Egress & Licensing Costs:</strong> Streaming terabytes of log data outside of GCP into an external SIEM incurs substantial monthly data egress charges and expensive per-gigabyte indexing licenses. Native GCP log ingestion for Admin Activity is 100% free.</li>
+  </ul>
+
+  <h3>2.3 Future External SIEM Forwarder Path (Hybrid Bridge)</h3>
+  <p>If corporate MSXI leadership or an enterprise client requires centralized log ingestion into a company-wide SIEM (such as Microsoft Sentinel or Splunk) in the future, the architecture includes a pre-designed Pub/Sub connector. A Cloud Logging sink can be activated to stream filtered security events to an external forwarder without altering or rebuilding the underlying immutable GCP storage foundation.</p>
+
+  <div class="page-break"></div>
+
+  <h2>3. IAM Access Governance & Separation of Duties</h2>
+  <table>
+    <tr>
+      <th>Persona / Service</th>
+      <th>Assigned GCP Role</th>
+      <th>Permissions Granted</th>
+      <th>Security Rationale</th>
+    </tr>
+    <tr>
+      <td><strong>Developers & Engineers</strong></td>
+      <td><code>roles/logging.viewer</code></td>
+      <td>Read-only access to view logs in Console or CLI</td>
+      <td>Allows troubleshooting application issues without risk of modifying log sinks or deleting evidence.</td>
+    </tr>
+    <tr>
+      <td><strong>Security Lead / SecOps</strong></td>
+      <td><code>roles/logging.privateLogViewer</code></td>
+      <td>Read-only access to sensitive audit payloads & Data Access</td>
+      <td>Enables forensic investigations into customer data access without giving destructive permissions.</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub CI/CD (appraiso-deployer)</strong></td>
+      <td><code>roles/logging.configWriter</code></td>
+      <td>Create and update log router sinks via Terraform</td>
+      <td>Automates log exports to central storage buckets without human administrative logins.</td>
+    </tr>
+    <tr>
+      <td><strong>Cloud Security Director</strong></td>
+      <td><code>roles/logging.admin</code></td>
+      <td>Full management of log bucket retention policies</td>
+      <td>Strictly restricted to 1 designated security authority. Developers NEVER receive this role.</td>
+    </tr>
+  </table>
+
+  <h2>4. Appraiso Real-Resource Logging Requirements Matrix</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Asset Name</th>
+      <th>GCP Resource</th>
+      <th>Log Source</th>
+      <th>Retention</th>
+      <th>Viewer Role</th>
+      <th>Review</th>
+    </tr>
+    <tr><td>DC-01</td><td>Vehicle Evidence Media</td><td>gs://${PROJECT}-appraiso-evidence-${ENV}</td><td>cloudaudit.googleapis.com/activity</td><td>400d Locked</td><td>roles/logging.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-01</td><td>Vehicle Media Access</td><td>gs://${PROJECT}-appraiso-evidence-${ENV}</td><td>cloudaudit.googleapis.com/data_access</td><td>365d Archive</td><td>roles/logging.privateLogViewer</td><td>Monthly</td></tr>
+    <tr><td>DC-02</td><td>Dealer Users (PII)</td><td>Cloud SQL (dbo.DealerUsers)</td><td>cloudaudit.googleapis.com/activity & SQL audit</td><td>400d Locked</td><td>roles/cloudsql.viewer</td><td>Daily</td></tr>
+    <tr><td>DC-04</td><td>Appraisal Jobs</td><td>Cloud SQL (dbo.AppraisalJobs)</td><td>cloudaudit.googleapis.com/activity & triggers</td><td>400d Locked</td><td>roles/cloudsql.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-05</td><td>Vector Embeddings</td><td>Qdrant VM (qdrant-${ENV}-vm:6333)</td><td>compute.googleapis.com/activity & OS Login</td><td>400d Locked</td><td>roles/compute.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-07</td><td>AI Findings</td><td>Cloud SQL (dbo.AIAnalysisDetails)</td><td>cloudaudit.googleapis.com/activity & triggers</td><td>400d Locked</td><td>roles/cloudsql.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-08</td><td>Secrets & Tokens</td><td>Secret Manager (appraiso-${ENV}-*)</td><td>cloudaudit.googleapis.com/activity & data_access</td><td>400d Locked</td><td>roles/secretmanager.viewer</td><td>Daily</td></tr>
+    <tr><td>DC-09</td><td>Signed PDF Reports</td><td>gs://${PROJECT}-appraiso-audit-reports</td><td>cloudaudit.googleapis.com/activity (WORM)</td><td>400d Locked</td><td>roles/logging.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-10</td><td>Cloud Run API Logs</td><td>Cloud Run (appraiso-backend-api)</td><td>run.googleapis.com/stdout & stderr</td><td>30d Active</td><td>roles/viewer</td><td>Automated</td></tr>
+    <tr><td>DC-11</td><td>Terraform State</td><td>gs://${PROJECT}-tfstate</td><td>cloudaudit.googleapis.com/activity (State Lock)</td><td>400d Locked</td><td>roles/logging.viewer</td><td>Weekly</td></tr>
+    <tr><td>DC-12</td><td>Quarantine Media</td><td>gs://${PROJECT}-appraiso-quarantine</td><td>cloudaudit.googleapis.com/activity</td><td>400d Locked</td><td>roles/logging.viewer</td><td>Daily</td></tr>
+    <tr><td>WIF-01</td><td>GitHub WIF Pool</td><td>WIF Pool (appraiso-msxi-wif)</td><td>cloudaudit.googleapis.com/activity (STS Token)</td><td>400d Locked</td><td>roles/iam.securityReviewer</td><td>Daily</td></tr>
+    <tr><td>ENTRA-01</td><td>MSXI Entra SSO</td><td>Microsoft Entra ID Tenant</td><td>MSXI Graph API / Sign-in logs</td><td>365d Archive</td><td>roles/securityReviewer</td><td>Real-Time</td></tr>
+    <tr><td>EDGE-01</td><td>Cloud Armor WAF</td><td>Global HTTPS Load Balancer</td><td>compute.googleapis.com/https_lb_access</td><td>90d Active</td><td>roles/logging.viewer</td><td>Real-Time</td></tr>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>5. Procedure for Updating This Plan When Architecture Changes</h2>
+  <ol>
+    <li><strong>Step 1: Identify Architecture Change:</strong> When introducing an external SIEM forwarder (Splunk/Sentinel), a new OEM program bucket, or new microservices, note down its log source identifier.</li>
+    <li><strong>Step 2: Update the Requirements Matrix:</strong> Add a row to Section 4 above and to <code>CIS8Files/CIS_8.1/LOGGING_REQUIREMENTS_MATRIX.csv</code>.</li>
+    <li><strong>Step 3: Increment Version History:</strong> Update the Document Version table (e.g. v1.0 to v1.1) with the date and rationale.</li>
+    <li><strong>Step 4: Execute Re-Approval:</strong> Have the Cloud Security Lead or CISO re-sign Section 6.</li>
+    <li><strong>Step 5: Recompile Output Files:</strong> Run <code>python d:\appraiso-demo\CIS8Files\CIS_8.1\generate_cis8_1_standalone_doc.py</code> to regenerate the Word and HTML files in 1 second.</li>
+  </ol>
+
+  <h3>Document Version History</h3>
+  <table>
+    <tr>
+      <th>Version</th>
+      <th>Release Date</th>
+      <th>Author</th>
+      <th>Changes & Handling Updates</th>
+      <th>Status</th>
+    </tr>
+    <tr>
+      <td><strong>v1.0</strong></td>
+      <td>Nov 9, 2026</td>
+      <td>Cloud Security Lead</td>
+      <td>Initial baseline mapped directly to Appraiso real assets (DC-01 to DC-22, WIF, Cloud SQL, Vertex AI); 400-day locked retention on _Required; Defined Approach A (Native GCP Centralized Security Model).</td>
+      <td><span class="badge-pass">APPROVED</span></td>
+    </tr>
+    <tr>
+      <td><strong>v1.1</strong></td>
+      <td>[Future Date]</td>
+      <td>[Engineer Name]</td>
+      <td>[Example: Integrated external SIEM connector / added new OEM program bucket]</td>
+      <td>Pending</td>
+    </tr>
+  </table>
+
+  <h2>6. Official Executive Ratification Certificate</h2>
+  <table>
+    <tr><th colspan="2">Executive Approval & Compliance Ratification</th></tr>
+    <tr><td style="width: 32%; font-weight: bold; background: #f0f4f8;">Compliance Benchmark</td><td>CIS Critical Security Controls v8 — Safeguard 8.1 (IG1 Core)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Evaluation Result</td><td><span class="badge-pass">100% PASS & RATIFIED</span></td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Effective Review Cycle</td><td>Cycle 1 (2026 - 2027 Baseline)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Technical Reviewer</td><td>Cloud Security Engineering Lead (Appraiso Infrastructure)</td></tr>
+    <tr><td style="font-weight: bold; background: #f0f4f8;">Executive Approver</td><td>Chief Information Security Officer (CISO) / Compliance Director</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

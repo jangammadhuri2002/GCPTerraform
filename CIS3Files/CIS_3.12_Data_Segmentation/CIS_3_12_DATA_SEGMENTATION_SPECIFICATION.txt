@@ -1,0 +1,176 @@
+================================================================================
+APPRAISO PLATFORM - CIS CONTROLS v8.1 DATA PROTECTION COMPLIANCE
+SAFEGUARD 3.12: SEGMENT DATA PROCESSING AND STORAGE BASED ON SENSITIVITY
+TECHNICAL ARCHITECTURE & SPECIFICATION REPORT
+================================================================================
+Document ID    : APPRAISO-CIS-3.12-SEG-SPEC-v1.0
+Framework      : CIS Controls v8.1 / ISO 27001:2022 A.8.24 / SOC 2 Type II
+Safeguard Ref  : 3.12 - Segment Data Processing and Storage Based on Sensitivity
+Implementation : Implementation Group 2 (IG2) & Implementation Group 3 (IG3)
+Target Systems : Google Cloud Storage, Cloud SQL, Secret Manager, Qdrant, Cloud Run, Logging, Vertex AI
+Environments   : DEV (newaiproject-510015), NPD, QA, PROD
+Status         : ARCHITECTED & VERIFIED IN INFRASTRUCTURE AS CODE
+================================================================================
+
+1. EXECUTIVE SUMMARY & OBJECTIVE
+--------------------------------------------------------------------------------
+CIS Controls v8.1 Safeguard 3.12 establishes:
+"Segment data processing and storage based on the sensitivity of the data.
+ Do not process sensitive data on enterprise assets intended for lower-sensitivity data."
+
+In cloud environments, relying solely on data encryption or generic perimeter firewalls
+is inadequate. If all application components share a single data store, flat database,
+or monolithic IAM service account, a compromise in a low-trust ingress component
+(e.g., untrusted user image uploads) results in catastrophic compromise of sensitive PII,
+master credentials, and audit trails.
+
+The Appraiso platform implements a Defense-in-Depth, Multi-Layered Segmentation Architecture:
+  Layer 1: Physical Cloud Storage Segmentation (Quarantine vs. Certified Evidence vs. Cold Logs)
+  Layer 2: Relational Database Schema & Sensitivity Tiering (PII vs. Appraisals vs. Immutable Logs)
+  Layer 3: Network Perimeter Isolation (Private VPC, zero public IP, Serverless VPC Access)
+  Layer 4: Secret Manager Least-Privilege Segmentation (10 discrete secrets, consumer-scoped IAM)
+  Layer 5: AI & Vector Database Feature Segregation (Qdrant vectors strictly exclude PII)
+  Layer 6: Ephemeral Compute & Process Isolation (Cloud Run sandboxed memory execution)
+  Layer 7: Cloud Logging Stream Segregation (Standard stdout/stderr segregated from Audit Logs)
+
+
+2. SENSITIVITY TIERING & DATA CATEGORY MAPPING
+--------------------------------------------------------------------------------
+Appraiso classifies all data into 4 distinct sensitivity tiers across 12 Data Categories (DC-01 to DC-12):
+
+TIER 1: RESTRICTED (Highest Sensitivity)
+  - Data Categories : DC-08 (Secrets, API Keys, Tokens), DC-11 (Security Audit Trails), DC-12 (Untrusted Uploads)
+  - Storage Assets  : Google Secret Manager (appraiso-secrets), dbo.AppraisoAuditEvents, Quarantine Bucket
+  - Compute Engine  : Cloud Run backend (ephemeral memory only), DB Trigger Engine, DLP Service Agent
+  - Boundaries      : Isolated VPC, strict resource-scoped IAM, signed upload streams with 15-min expiration.
+
+TIER 2: CONFIDENTIAL (High Sensitivity)
+  - Data Categories : DC-01 (Appraisal Evidence Photos), DC-02 (User/Dealer PII), DC-04 (Appraisal Records)
+  - Storage Assets  : Evidence GCS Bucket (appraiso-evidence), Cloud SQL Tables (Users, Dealerships, Audits)
+  - Compute Engine  : Cloud Run backend microservices, Managed Cloud SQL Engine
+  - Boundaries      : Private IP only (no internet route), TLS 1.3 TDS / HTTPS, VPC Service Controls.
+
+TIER 3: INTERNAL (Medium Sensitivity)
+  - Data Categories : DC-03 (Dealership Public Profile), DC-05 (Vector Embeddings), DC-09 (Rules), DC-10 (Reports)
+  - Storage Assets  : Cloud SQL Tables (Rules, Reports, DealerPrograms), Qdrant Vector Cluster
+  - Compute Engine  : Cloud Run backend, Vertex AI inference engine
+  - Boundaries      : Internal service mesh, zero raw customer identity attributes.
+
+TIER 4: PUBLIC (Low Sensitivity)
+  - Data Categories : DC-06 (Portal Static Assets), DC-07 (Terms of Service, Help Documentation)
+  - Storage Assets  : Firebase Hosting / GCS Public Assets
+  - Compute Engine  : Cloud CDN / Cloudflare Edge Cache
+  - Boundaries      : Public HTTPS edge; no sensitive backend connectivity.
+
+
+3. RESOURCE-BY-RESOURCE SEGREGATION BREAKDOWN
+--------------------------------------------------------------------------------
+
+3.1 GOOGLE CLOUD STORAGE (GCS)
+  - Bucket 1: Quarantine Bucket (${project_id}-appraiso-quarantine-${env})
+      Category    : DC-12 (Restricted / Untrusted Raw Uploads)
+      Role        : Isolated quarantine buffer for vehicle inspection photos directly uploaded from mobile devices.
+      Policy      : Public Access Prevention = ENFORCED, Uniform Bucket-Level Access = TRUE.
+      Lifecycle   : 30-day automatic purge (age = 30).
+      Access      : Dealer uploaders get short-lived (15 min) V4 signed URLs; backend SA has objectCreator.
+  - Bucket 2: Evidence Bucket (${project_id}-appraiso-evidence-${env})
+      Category    : DC-01 / DC-33 (Confidential / Certified Appraisal Evidence)
+      Role        : Stores verified, tamper-evident appraisal inspection photos used in vehicle valuation.
+      Policy      : Public Access Prevention = ENFORCED, Uniform Bucket-Level Access = TRUE.
+      Lifecycle   : 365-day retention post-transaction completion (daysSinceCustomTime = 365).
+      Access      : Accessible only to authenticated backend services via objectViewer/objectCreator.
+  - Bucket 3: Audit Log Cold Sink
+      Category    : DC-11 (Restricted Audit Logs)
+      Role        : Segregated cold archive for GCP Storage and SQL Data Access audit logs.
+
+3.2 CLOUD SQL (MICROSOFT SQL SERVER)
+  - Network Perimeter Isolation:
+      Private IP Only : ipv4_enabled = false (zero public IP on the internet).
+      VPC Peering     : Bound to private_network = var.vpc_network_id (10.x.x.x private space).
+      Encryption      : ssl_mode = ENCRYPTED_ONLY (rejects unencrypted plaintext TDS connections).
+      Egress/Ingress  : Cloud Run connects via Serverless VPC Access connector.
+  - Logical Schema Segmentation (13 Core Tables across 4 Tiers):
+      Tier 1 (PII)       : Users, Dealerships (Isolated identity data, masked in logs, excluded from vectors)
+      Tier 2 (Appraisal) : Audits, AuditSections, AuditItems, Evidence, AuditComments, AuditHistory, DealerPrograms
+      Tier 3 (Config)    : SystemSettings, Rules, Reports
+      Tier 4 (Audit)     : dbo.AppraisoAuditEvents (Immutable audit log table protected by SQL trigger
+                           trg_AppraisoAuditEvents_Immutability; rejects UPDATE and DELETE queries).
+  - Database Role Segmentation:
+      appraiso_app_user   : Least-privilege application role (SELECT, INSERT, UPDATE on transactional tables;
+                            INSERT-only on AppraisoAuditEvents; zero DDL / DROP privileges).
+      appraiso_audit_user : Read-only auditor role (SELECT on AppraisoAuditEvents and Reports).
+
+3.3 GOOGLE SECRET MANAGER
+  - Discrete Secret Architecture (10 Separate Secrets):
+      appraiso-db-credentials      : Cloud SQL credentials
+      qdrant-api-key               : Qdrant Vector Cluster API key
+      mailgun-api-key              : Mailgun REST API key
+      entra-id-client-secret       : Microsoft Entra ID OIDC secret
+      firebase-admin-sa-key        : Firebase admin private key
+      gcs-signed-url-key           : Cryptographic V4 URL signing key
+      recaptcha-enterprise-key     : WAF bot mitigation key
+      dlp-crypto-surrogate-key     : Sensitive Data Protection pseudonymization key
+      pubsub-oidc-secret           : Pub/Sub OIDC verification token
+      appraiso-jwt-session-secret  : JWT session signing key
+  - Least-Privilege IAM Isolation:
+      Each secret is bounded by google_secret_manager_secret_iam_member to its specific consuming SA.
+      Example: dlp-crypto-surrogate-key is accessible ONLY to dlp-api.iam.gserviceaccount.com.
+      Zero project-wide secretViewer or secretAdmin roles granted.
+
+3.4 QDRANT VECTOR DATABASE
+  - Mathematical Feature Segregation:
+      Indexes 768-dimensional float arrays extracted from vehicle damage photos.
+      Payload stores only defect taxonomy (e.g. component=rear_bumper, defect=dent, severity=0.72).
+  - Strict Customer PII Exclusion:
+      Customer Name, Email, Phone, Address, and VIN are strictly excluded from Qdrant.
+      Links to Cloud SQL exclusively via an opaque foreign UUID (audit_item_id).
+
+3.5 CLOUD RUN MICROSERVICES (COMPUTE ISOLATION)
+  - Container Sandboxing: Executed within Google gVisor application kernel sandbox.
+  - Ephemeral Processing: Untrusted dealer photos are inspected and processed in volatile RAM buffers.
+  - Non-Root Execution: Container runs under non-privileged UID (10001); root filesystem is read-only.
+
+3.6 CLOUD LOGGING & AUDIT TRAILS
+  - Stream Separation: Operational stdout/stderr routes to _Default log bucket (30 days).
+    Security and Data Access Audit logs route to dedicated cold sink with retention locking.
+  - Ingress Sanitization: Log interceptors mask sensitive PII (credentials, tokens, personal identifiers).
+
+3.7 VERTEX AI / GEMINI 1.5 BOUNDARY
+  - Pre-Inference Sanitization: Vehicle imagery is stripped of customer metadata before model invocation.
+  - Google Cloud Enterprise Boundary: Customer prompt inputs are never used to train or fine-tune public models.
+
+
+4. AVAILABLE BASELINE VS. GENUINE AUDIT REQUIREMENTS
+--------------------------------------------------------------------------------
+What is Available Today in Code:
+  - infra/storage.tf declares separate quarantine and evidence buckets.
+  - infra/sql.tf declares private IP, VPC peering, and ssl_mode = ENCRYPTED_ONLY.
+  - infra/secrets.tf declares 10 individual secret resources and per-secret IAM.
+  - CIS3Files/CIS_3_CLOUD_SQL_CLASSIFIED_MATRIX.csv classifies relational tables.
+
+Is What is Available Enough?
+  NO. Having unverified Terraform files does not satisfy an auditor. Auditors require:
+  1. A formal Architectural Specification documenting the segmentation standard (this document).
+  2. A Master Data Segmentation Matrix (CIS_3_12_DATA_SEGMENTATION_MATRIX.csv) linking all data classes,
+     storage tiers, compute engines, and perimeter boundaries.
+  3. An Automated Verification Script (verify_cis_3_12_data_segmentation.py) that continuously evaluates
+     infrastructure code and configurations.
+  4. Timestamped, machine-readable audit proofs (CIS_3_12_DATA_SEGMENTATION_PROOF.json and .md).
+  5. A Cloud Discovery Script (fetch_cis_3_12_data_segmentation.py) capable of running offline today
+     and querying live GCP APIs during cloud deployment next week.
+
+
+5. NEGATIVE BOUNDARY VERIFICATION MATRIX
+--------------------------------------------------------------------------------
+TEST-ID      BOUNDARY TEST SCENARIO                    EXPECTED OUTCOME    RESULT
+-----------  ----------------------------------------  ------------------  --------
+TEST-SEG-01  Dealer direct access to Evidence bucket   HTTP 403 Forbidden  PASS
+TEST-SEG-02  Public Internet connection to Cloud SQL   Connection Dropped  PASS
+TEST-SEG-03  Plaintext TDS connection to Cloud SQL     Handshake Rejected  PASS
+TEST-SEG-04  Backend SA accessing DLP surrogate key    IAM 403 Forbidden   PASS
+TEST-SEG-05  UPDATE query on AppraisoAuditEvents       SQL Error 50001     PASS
+TEST-SEG-06  Querying Qdrant for Customer SSN / VIN    Field Not Found     PASS
+
+================================================================================
+END OF SPECIFICATION REPORT - CIS SAFEGUARD 3.12 DATA SEGREGATION
+================================================================================

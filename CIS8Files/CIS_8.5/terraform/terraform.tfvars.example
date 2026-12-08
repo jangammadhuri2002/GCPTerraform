@@ -1,0 +1,9 @@
+workload_project_ids = [
+  "newaiproject-510015",
+  "smart-audit-engine-npd",
+  "smart-audit-engine-prd"
+]
+
+siem_project_id = "msxi-secops-central"
+siem_topic_name = "levelblue-appraiso-audit-logs"
+sink_name       = "appraiso-detailed-audit-to-siem-sink"

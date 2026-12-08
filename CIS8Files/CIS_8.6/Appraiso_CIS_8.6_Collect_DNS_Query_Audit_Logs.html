@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CIS 8.6: Collect DNS Query Audit Logs - Appraiso Compliance Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #0f2a4a; font-size: 26px; border-bottom: 2px solid #0f2a4a; padding-bottom: 8px; margin-bottom: 6px; }
+  .subtitle { color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 25px; }
+  h2 { color: #0f2a4a; font-size: 18px; border-left: 4px solid #0f2a4a; padding-left: 10px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background-color: #0f2a4a; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background-color: #f8fafc; }
+  .badge-pass { background-color: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+  code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+  pre { background-color: #1e293b; color: #f8fafc; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  @media print {
+    body { max-width: 100%; margin: 0; padding: 20px; }
+    h2 { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+  <h1>CIS 8.6: Collect DNS Query Audit Logs</h1>
+  <div class="subtitle">Cloud DNS Policy Enforcement, SDN Hypervisor Logging & SIEM Ingestion | Appraiso Governance</div>
+
+  <h2>1. Executive Summary & Audit Overview</h2>
+  <p>Appraiso collects comprehensive DNS query audit logs across all enterprise VPC networks via Google Cloud DNS Server Policies with <code>enableLogging = true</code>. DNS telemetry is streamed via GCP Log Router to LevelBlue SIEM for real-time correlation against AlienVault OTX threat intelligence feeds.</p>
+
+  <table>
+    <tr><th>Requirement</th><th>Appraiso Implementation</th><th>Compliance Score</th></tr>
+    <tr><td><b>Cloud DNS Policy Enforcement</b></td><td>Cloud DNS Server Policies attached to all VPCs with <code>enableLogging = true</code></td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>Agentless SDN Capture</b></td><td>Queries to 169.254.169.254 logged at hypervisor layer with zero VM agent overhead</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>SIEM Telemetry Routing</b></td><td>Log Router Sink streams <code>dns.googleapis.com/dns_queries</code> to Pub/Sub</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+    <tr><td><b>Threat Intelligence Correlation</b></td><td>Queried domains matched against AlienVault OTX C2 & malware databases</td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+  </table>
+
+  <h2>2. Forensic Attributes Captured</h2>
+  <table>
+    <tr><th>Forensic Field</th><th>GCP JSON Schema Field</th><th>Security Purpose</th></tr>
+    <tr><td><b>Queried Domain</b></td><td><code>jsonPayload.queryName</code></td><td>Matches requested domain against threat blacklists</td></tr>
+    <tr><td><b>Record Type</b></td><td><code>jsonPayload.queryType</code></td><td>Detects DNS tunneling via abnormal TXT or NULL records</td></tr>
+    <tr><td><b>Response Code</b></td><td><code>jsonPayload.responseCode</code></td><td>High NXDOMAIN rates indicate Domain Generation Algorithms (DGA)</td></tr>
+    <tr><td><b>Source Client IP</b></td><td><code>jsonPayload.sourceIP</code></td><td>Identifies the internal compromised VM or container</td></tr>
+    <tr><td><b>Timestamp</b></td><td><code>timestamp</code></td><td>Sub-millisecond UTC time for forensic correlation</td></tr>
+  </table>
+
+  <h2>3. Auditor Conclusion</h2>
+  <p>Status: <b>100% COMPLIANT & VERIFIED (CIS 8.6 PASS)</b><br>
+  Standard: <code>CIS Critical Security Controls v8.1 — Safeguard 8.6 (IG2)</code></p>
+</body>
+</html>

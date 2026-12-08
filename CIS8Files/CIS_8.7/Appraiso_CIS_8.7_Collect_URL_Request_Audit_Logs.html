@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso CIS 8.7 - Collect URL Request Audit Logs</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #0f2a4a; border-bottom: 2px solid #0f2a4a; padding-bottom: 10px; font-size: 26px; }
+  h2 { color: #1e3a8a; margin-top: 30px; font-size: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  .badge { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 4px; background: #e0f2fe; color: #0369a1; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+  th { background-color: #0f2a4a; color: white; }
+  tr:nth-child(even) { background-color: #f8fafc; }
+  .callout { background-color: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 20px 0; border-radius: 4px; }
+  code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+  <span class="badge">CIS Controls v8.1 — Safeguard 8.7 (IG2)</span>
+  <h1>Appraiso Enterprise Security Governance</h1>
+  <h2>CIS Control 8.7: Collect URL Request Audit Logs</h2>
+  <p><strong>Status:</strong> Active & Verified | <strong>Target Tech:</strong> Google Cloud HTTPS Load Balancing, Cloud Armor WAF, Cloud Run | <strong>SIEM:</strong> MSXI LevelBlue</p>
+  
+  <div class="callout">
+    <strong>Auditor Plain-English Definition:</strong><br>
+    Appraiso enforces 100% full request logging across all inbound web and API ingress points. Inbound requests to External HTTPS Load Balancers and Cloud Run microservices capture the full URL string, HTTP method, client IP, response status, user-agent, latency, and Cloud Armor WAF decisions. All logs stream automatically via Cloud Logging sinks to the LevelBlue SIEM Pub/Sub topic for automated OWASP Top 10 threat correlation.
+  </div>
+
+  <h2>1. Mandatory Forensic Attributes Captured per URL Request</h2>
+  <table>
+    <tr><th>Attribute</th><th>GCP JSON Path</th><th>RFC Standard</th><th>Security Threat Correlated</th></tr>
+    <tr><td><strong>Request URL</strong></td><td>httpRequest.requestUrl</td><td>RFC 3986</td><td>SQLi, XSS, Path Traversal, Sensitive Parameter Probe</td></tr>
+    <tr><td><strong>HTTP Method</strong></td><td>httpRequest.requestMethod</td><td>RFC 7231</td><td>HTTP Verb Tampering (Unauthorized DELETE/PUT)</td></tr>
+    <tr><td><strong>Source IP</strong></td><td>httpRequest.remoteIp</td><td>RFC 791</td><td>AlienVault OTX Malicious IP Threat Feed Matching</td></tr>
+    <tr><td><strong>Status Code</strong></td><td>httpRequest.status</td><td>RFC 7231</td><td>Brute-Force Detection (401/403) & Exploit Crashes (500)</td></tr>
+    <tr><td><strong>UTC Timestamp</strong></td><td>timestamp</td><td>ISO 8601</td><td>Chronological Event Sequencing</td></tr>
+    <tr><td><strong>User-Agent</strong></td><td>httpRequest.userAgent</td><td>RFC 7231</td><td>Automated Scanners (Nikto, Burp Suite, sqlmap)</td></tr>
+    <tr><td><strong>Latency</strong></td><td>httpRequest.latency</td><td>Duration</td><td>Time-Based Blind SQLi & DoS Bottlenecks</td></tr>
+    <tr><td><strong>Cloud Armor Decision</strong></td><td>jsonPayload.enforcedSecurityPolicy.outcome</td><td>WAF Spec</td><td>Automated Blocking (DENY) vs Allowed (ACCEPT)</td></tr>
+  </table>
+
+  <h2>2. 1-Click Verification Command</h2>
+  <pre><code>powershell -ExecutionPolicy Bypass -File CIS8Files/CIS_8.7/scripts/audit_url_request_logging.ps1 -ProjectId "newaiproject-510015"</code></pre>
+  <p>Generates auditor-ready evidence registers: <code>CIS_8.7_URL_LOGGING_EVIDENCE.csv</code> and <code>CIS_8.7_URL_LOGGING_AUDIT_REPORT.md</code>.</p>
+</body>
+</html>

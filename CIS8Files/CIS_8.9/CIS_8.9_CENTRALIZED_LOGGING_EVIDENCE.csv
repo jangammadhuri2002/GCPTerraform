@@ -1,0 +1,3 @@
+"Sink_Name","Destination_Type","Destination_URI","Operational_State","Log_Filter","Compliance_Score"
+"_Required","GCP Native Central Log Bucket (_Required / _Default)","logging.googleapis.com/projects/newaiproject-510015/locations/global/buckets/_Required","ACTIVE","LOG_ID(""cloudaudit.googleapis.com/activity"") OR LOG_ID(""externalaudit.googleapis...","PASS (Centralized Sink Active)"
+"_Default","GCP Native Central Log Bucket (_Required / _Default)","logging.googleapis.com/projects/newaiproject-510015/locations/global/buckets/_Default","ACTIVE","NOT LOG_ID(""cloudaudit.googleapis.com/activity"") AND NOT LOG_ID(""externalaudit.g...","PASS (Centralized Sink Active)"

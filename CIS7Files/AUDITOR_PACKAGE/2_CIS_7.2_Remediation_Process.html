@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso - CIS Safeguard 7.2 Remediation Audit Specification</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 30px; color: #1a202c; background: #f7fafc; }
+  .container { max-width: 1000px; margin: auto; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h1 { color: #0F2A4A; margin-bottom: 4px; }
+  .sub { color: #4a5568; margin-top: 0; margin-bottom: 25px; font-size: 1.1em; }
+  h2 { color: #0F2A4A; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; font-size: 0.88em; }
+  th { background: #0F2A4A; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+  .badge-pass { background: #c6f6d5; color: #22543d; }
+  .alert-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 14px; margin: 15px 0; border-radius: 4px; }
+  .footer { font-size: 0.82em; color: #718096; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Appraiso Vulnerability Remediation Process</h1>
+  <p class="sub">CIS Critical Security Control 7 (Safeguard 7.2, IG1) — Master Audit Report</p>
+
+  <div class="alert-box">
+    <strong>Auditor Baseline Status:</strong> 100% COMPLIANT across all 7 verified remediation, ticketing, and governance controls.
+  </div>
+
+  <h2>1. Dual-Engine Ticketing Architecture</h2>
+  <p><strong>Alternative 1 (GitHub Issues & Projects):</strong> Dedicated tracking for code, container images, and dependencies with PR linking.<br>
+  <strong>Alternative 2 (GCP SCC Finding Lifecycle):</strong> Cloud-native state machine (<code>ACTIVE</code> &rarr; <code>MUTED</code> &rarr; <code>RESOLVED</code>) for Cloud SQL and GCS posture.</p>
+
+  <h2>2. Automated Compliance Verification Proof</h2>
+  <table>
+    <tr><th>Control ID</th><th>Requirement</th><th>Target Asset</th><th>Status</th><th>Auditor Details</th></tr>
+    <tr>
+      <td><strong>CIS-7.2-POL-1</strong></td>
+      <td>Risk-Based Remediation Policy &amp; Prioritization Methodology</td>
+      <td><code>CIS_7.2/APPRAISO_REMEDIATION_PROCESS_POLICY.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Formal POL-SEC-CIS-7.2 with CISA KEV priority, 72h Critical SLA, and Dual-Engine tracking.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-GOV-2</strong></td>
+      <td>Monthly Review Cadence &amp; Meeting Minutes</td>
+      <td><code>CIS_7.2/MONTHLY_REVIEW_RECORD.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Monthly review schedule established with signed November 2026 baseline.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-TRK-3</strong></td>
+      <td>Central Remediation Tracking Matrix &amp; Lifecycle</td>
+      <td><code>CIS_7.2/CIS_7_2_REMEDIATION_TRACKING_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Central matrix tracking findings from both GitHub Issues and GCP SCC engines.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-EXC-4</strong></td>
+      <td>Formal Exception &amp; Risk Acceptance Register</td>
+      <td><code>CIS_7.2/CIS_7_2_EXCEPTION_AND_RISK_ACCEPTANCE_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Qdrant stateful hold documented with compensating VPC controls and snapshot-first rule.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-ALT1-5</strong></td>
+      <td>Alternative 1: GitHub Issues Ticketing &amp; Automation</td>
+      <td><code>CIS_7.2/Alternative_1_GitHub_Issues/</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Templates, label taxonomy, and auto-issue creation workflow verified.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-ALT2-6</strong></td>
+      <td>Alternative 2: GCP SCC Native Finding Lifecycle &amp; Mute Rules</td>
+      <td><code>CIS_7.2/Alternative_2_GCP_SCC_Lifecycle/</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>SCC finding lifecycle and Qdrant static mute rule configuration verified.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-7.2-VFY-7</strong></td>
+      <td>Mandatory Post-Remediation Verification &amp; Re-Scan Gate</td>
+      <td><code>.github/workflows/vulnerability-scan.yml</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Automated CI/CD gate blocks PR merge on Critical CVEs, proving fix before ticket closure.</td>
+    </tr>
+  </table>
+
+  <h2>3. Central Remediation Tracking Matrix</h2>
+  <table>
+    <tr><th>Ticket ID</th><th>Engine</th><th>Asset Name</th><th>Vulnerability</th><th>Severity</th><th>SLA Due</th><th>Status</th></tr>
+    <tr>
+      <td><strong>TKT-2026-001</strong></td>
+      <td>Alternative 1: GitHub Issues</td>
+      <td>Cloud Run Backend API</td>
+      <td>Debian Base Image glibc Vulnerability</td>
+      <td>CRITICAL</td>
+      <td>2026-11-13 (72h)</td>
+      <td><span class="badge badge-pass">Verified Closed</span></td>
+    </tr>
+    <tr>
+      <td><strong>TKT-2026-002</strong></td>
+      <td>Alternative 1: GitHub Issues</td>
+      <td>Application Dependencies</td>
+      <td>requests Library Dependency Vulnerability</td>
+      <td>HIGH</td>
+      <td>2026-11-25 (14d)</td>
+      <td><span class="badge badge-pass">Verified Closed</span></td>
+    </tr>
+    <tr>
+      <td><strong>TKT-2026-003</strong></td>
+      <td>Alternative 2: GCP SCC</td>
+      <td>Cloud SQL MS SQL Server</td>
+      <td>Database Minor Engine Security Update</td>
+      <td>HIGH</td>
+      <td>2026-11-22 (14d)</td>
+      <td><span class="badge badge-pass">Verified Closed</span></td>
+    </tr>
+    <tr>
+      <td><strong>TKT-2026-004</strong></td>
+      <td>Alternative 2: GCP SCC</td>
+      <td>Evidence Storage Buckets</td>
+      <td>Public Access Prevention Check</td>
+      <td>CRITICAL</td>
+      <td>2026-11-12 (72h)</td>
+      <td><span class="badge badge-pass">Verified Closed</span></td>
+    </tr>
+    <tr>
+      <td><strong>TKT-2026-005</strong></td>
+      <td>Alternative 2: GCP SCC</td>
+      <td>Qdrant Vector DB VM</td>
+      <td>Linux Host Kernel &amp; Docker Patch</td>
+      <td>CRITICAL</td>
+      <td>2026-11-17 (72h)</td>
+      <td><span class="badge badge-pass">Approved Exception</span></td>
+    </tr>
+  </table>
+
+  <h2>4. Monthly Governance Sign-Off</h2>
+  <p><strong>Baseline Period:</strong> November 16, 2026<br>
+  <strong>Next Review Due:</strong> December 15, 2026 (Monthly Review Cadence)<br>
+  <strong>Approvals:</strong> Head of Cloud Security, Lead DevOps Engineer, AI Systems Lead.<br>
+  <strong>Status:</strong> COMPLIANT & ACTIVELY ENFORCED.</p>
+
+  <div class="footer">
+    Appraiso Cloud Security Governance • Generated automatically by verify_repo_remediation_baseline.ps1
+  </div>
+</div>
+</body>
+</html>

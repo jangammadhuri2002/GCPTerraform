@@ -1,0 +1,12 @@
+workload_project_ids = [
+  "newaiproject-510015",
+  "smart-audit-engine-npd",
+  "smart-audit-engine-prd"
+]
+
+# Destination for MSXI LevelBlue SIEM or Central Logging:
+central_destination_uri = "pubsub.googleapis.com/projects/msxi-secops-central/topics/levelblue-appraiso-logs"
+central_project_id      = "msxi-secops-central"
+pubsub_topic_name       = "levelblue-appraiso-logs"
+is_pubsub_destination   = true
+sink_name               = "appraiso-central-security-audit-sink"

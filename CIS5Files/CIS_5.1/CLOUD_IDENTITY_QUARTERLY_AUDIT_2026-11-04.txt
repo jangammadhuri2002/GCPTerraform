@@ -1,0 +1,42 @@
+================================================================================
+      GOOGLE CLOUD IDENTITY & FIREBASE QUARTERLY AUDIT REPORT (Q4 2026)
+================================================================================
+Audit Date:                         2026-11-04
+Total Google Cloud Identity Users:  4
+Total Identity Platform / Firebase: 3
+--------------------------------------------------------------------------------
+AUDIT FINDINGS SUMMARY:
+  • Suspended / Disabled Accounts:    2
+  • Dormant Accounts (> 45 days):     3
+  • Privileged Admin Accounts:        5
+--------------------------------------------------------------------------------
+
+1. SUSPENDED / DISABLED ACCOUNTS (Confirm Permanent Deletion):
+  - [Google Cloud Identity] contractor.former@appraiso.com (Former Contractor) - Status: Suspended
+    Action: Confirm employee has exited; delete cloud profile permanently on approval.
+
+  - [Cloud Identity Platform / Firebase] terminated.support@appraiso.com (Terminated Support) - Status: Disabled
+    Action: Confirm employee has exited; delete cloud profile permanently on approval.
+
+2. DORMANT ACCOUNTS (Inactive > 45 Days - CIS 5.3 Alignment):
+  - [Google Cloud Identity] contractor.former@appraiso.com - Inactive for 178 days (Last login: 2026-05-10T12:00:00Z)
+    Action: Inquire if access is still required. If not, suspend account.
+
+  - [Google Cloud Identity] dormant.user@appraiso.com - Inactive for 95 days (Last login: 2026-08-01T10:00:00Z)
+    Action: Inquire if access is still required. If not, suspend account.
+
+  - [Cloud Identity Platform / Firebase] terminated.support@appraiso.com - Inactive for 142 days (Last login: 2026-06-15T12:00:00Z)
+    Action: Inquire if access is still required. If not, suspend account.
+
+3. PRIVILEGED / ADMIN IDENTITIES REVIEW (Verify Least Privilege):
+  - [Google Cloud Identity] devops.lead@appraiso.com | Dept: DevOps & Infrastructure
+  - [Google Cloud Identity] cloud.admin@appraiso.com | Dept: Cloud Operations
+  - [Cloud Identity Platform / Firebase] sarah.jenkins@appraiso.com | Dept: Application Portal & Operations
+  - [Cloud Identity Platform / Firebase] kavita.rao@appraiso.com | Dept: Application Portal & Operations
+  - [Cloud Identity Platform / Firebase] terminated.support@appraiso.com | Dept: Application Portal & Operations
+
+================================================================================
+QUARTERLY IDENTITY SIGN-OFF:
+Lead Reviewer: ________________________________  Date: ________________
+Signature:     ________________________________
+================================================================================

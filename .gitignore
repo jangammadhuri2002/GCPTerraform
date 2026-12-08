@@ -1,10 +1,8 @@
-# Terraform local files
+# Terraform
 **/.terraform/*
 *.tfstate
 *.tfstate.*
 crash.log
-crash.*.log
-*.tfvars
 *.tfvars.json
 override.tf
 override.tf.json
@@ -13,8 +11,7 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-# OS & Editor
+# OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
-.idea/

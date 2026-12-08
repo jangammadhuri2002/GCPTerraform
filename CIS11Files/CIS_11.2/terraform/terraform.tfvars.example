@@ -1,0 +1,10 @@
+project_id                    = "newaiproject-510015"
+region                        = "us-central1"
+zone                          = "us-central1-a"
+environment                   = "dev"
+enable_sql_instance           = false
+enable_qdrant_vm              = false
+sql_backup_start_time         = "02:00"
+sql_retained_backups          = 30
+snapshot_retention_days       = 30
+alert_notification_channel_id = ""

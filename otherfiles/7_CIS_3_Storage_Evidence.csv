@@ -1,0 +1,6 @@
+﻿"Bucket Name","Category ID (CIS 3.2)","Data Classification (CIS 3.7)","Public Access Prevention (CIS 3.3)","UBLA Enabled (CIS 3.3)","Retention Rule (CIS 3.4)","Versioning Enabled","Location","Managed By","Environment","GCP Project ID","Audit Status"
+"newaiproject-510015-appraiso-evidence-dev","dc-01","confidential","enforced","True","Delete after 365 days (custom_time=365) + 30d noncurrent version cleanup","True","us-central1","terraform","dev","newaiproject-510015","PASS (CIS 3.2, 3.3, 3.4, 3.7 Compliant)"
+"newaiproject-510015-appraiso-quarantine-dev","dc-12","confidential","enforced","True","Auto-delete after 30 days (age=30)","False","us-central1","terraform","dev","newaiproject-510015","PASS (CIS 3.2, 3.3, 3.4, 3.7 Compliant)"
+"newaiproject-510015-tfstate","dc-11","internal","enforced","True","Permanent State Store (With Object Versioning)","True","us-central1","terraform","dev","newaiproject-510015","PASS (CIS 3.3 Access Locked)"
+"newaiproject-510015_cloudbuild","dc-11","internal","inherited","True","GCP Cloud Build Staging Lifetime","False","us","gcp-service","dev","newaiproject-510015","PASS (Internal Infrastructure)"
+"run-sources-newaiproject-510015-us-central1","dc-11","internal","inherited","True","Cloud Run deployment source archives","False","us-central1","gcp-service","dev","newaiproject-510015","PASS (Internal Infrastructure)"

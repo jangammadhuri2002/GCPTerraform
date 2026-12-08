@@ -1,0 +1,23 @@
+================================================================================
+         CIS 5.3 DISABLE DORMANT ACCOUNTS (45-DAY INACTIVITY AUDIT)
+================================================================================
+Audit Date:             2026-11-05
+Inactivity Threshold:   45 Calendar Days
+Total Accounts Scanned: 10
+Compliant Accounts:     9
+Non-Compliant Dormant:  1
+Compliance Rating:      90.0%
+--------------------------------------------------------------------------------
+
+CRITICAL ACTION REQUIRED - DORMANT ACCOUNTS PENDING DISABLEMENT:
+  • dormant.user@appraiso.com (Dormant User) on Google Cloud Identity
+    Inactive: 96 days | Current Status: Active
+    Action:   Immediately suspend or disable account to comply with CIS 5.3
+
+DOCUMENTED EXEMPTIONS:
+
+================================================================================
+AUDITOR SIGN-OFF:
+Security Officer: ___________________________  Date: _________________
+Signature:        ___________________________
+================================================================================

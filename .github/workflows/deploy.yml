@@ -76,9 +76,15 @@ jobs:
             -var="project_id=${{ vars.GCP_PROJECT_ID }}" \
             -var="region=${{ vars.GCP_REGION }}"
 
+      - name: Verify CIS 3.10 Storage In-Transit Encryption
+        if: ${{ inputs.action == 'apply' || github.event_name == 'push' }}
+        run: |
+          python ../scripts/verify_cis_3_10_in_transit_encryption.py
+
       - name: Terraform Destroy
         if: ${{ inputs.action == 'destroy' }}
         run: |
           terraform destroy -auto-approve \
             -var="project_id=${{ vars.GCP_PROJECT_ID }}" \
             -var="region=${{ vars.GCP_REGION }}"
+

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso - CIS Safeguard 15.3 Service Provider Classification</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 30px; color: #1a202c; background: #f7fafc; }
+  .container { max-width: 1150px; margin: auto; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h1 { color: #0F2A4A; margin-bottom: 4px; }
+  .sub { color: #4a5568; margin-top: 0; margin-bottom: 25px; font-size: 1.1em; }
+  h2 { color: #0F2A4A; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; font-size: 0.88em; }
+  th { background: #0F2A4A; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.82em; }
+  .badge-pass { background: #c6f6d5; color: #22543d; }
+  .badge-tier1 { background: #fed7d7; color: #9b2c2c; }
+  .badge-tier2 { background: #feebc8; color: #7b341e; }
+  .badge-tier3 { background: #e2e8f0; color: #2d3748; }
+  .alert-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 14px; margin: 15px 0; border-radius: 4px; }
+  .footer { font-size: 0.82em; color: #718096; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Appraiso Service Provider Classification & Tiering</h1>
+  <p class="sub">CIS Critical Security Control 15 (Safeguard 15.3, IG2) — Master Compliance Report</p>
+
+  <div class="alert-box">
+    <strong>Auditor Baseline Status:</strong> 100% COMPLIANT across all 7 verified risk classification and tiering controls.
+  </div>
+
+  <h2>1. Quantitative Risk Scoring Matrix</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Provider Name</th>
+      <th>Management Boundary</th>
+      <th>Data (35%)</th>
+      <th>Crit (35%)</th>
+      <th>Dep (15%)</th>
+      <th>Access (15%)</th>
+      <th>Score</th>
+      <th>Criticality Tier</th>
+    </tr>
+    <tr>
+      <td><strong>SP-01</strong></td>
+      <td><strong>Google Cloud Platform (GCP Console &amp; Core)</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td><strong>5.00</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-02</strong></td>
+      <td><strong>Google Cloud Vertex AI / AI Platform</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>4</td>
+      <td>5</td>
+      <td>5</td>
+      <td>4</td>
+      <td><strong>4.50</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-03</strong></td>
+      <td><strong>Google Cloud Document AI</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>4</td>
+      <td>4</td>
+      <td>4</td>
+      <td>3</td>
+      <td><strong>3.85</strong></td>
+      <td><span class="badge badge-tier2">Tier 2 (Operational Dependency)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-04</strong></td>
+      <td><strong>Google Firebase (Auth &amp; App Services)</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td>4</td>
+      <td><strong>4.30</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-05</strong></td>
+      <td><strong>Google Cloud Identity</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>4</td>
+      <td><strong>4.85</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-06</strong></td>
+      <td><strong>Microsoft Entra ID (Azure AD)</strong></td>
+      <td>MSXI Corporate Managed</td>
+      <td>4</td>
+      <td>5</td>
+      <td>5</td>
+      <td>4</td>
+      <td><strong>4.50</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-07</strong></td>
+      <td><strong>MSX International (MSXI)</strong></td>
+      <td>MSXI Corporate Managed</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>4</td>
+      <td><strong>4.85</strong></td>
+      <td><span class="badge badge-tier1">Tier 1 (Mission Critical)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-08</strong></td>
+      <td><strong>GitHub Enterprise (MSXI Private Org)</strong></td>
+      <td>MSXI Corporate Managed</td>
+      <td>3</td>
+      <td>4</td>
+      <td>4</td>
+      <td>3</td>
+      <td><strong>3.50</strong></td>
+      <td><span class="badge badge-tier2">Tier 2 (Operational Dependency)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-09</strong></td>
+      <td><strong>Qdrant Solutions GmbH</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>2</td>
+      <td>4</td>
+      <td>4</td>
+      <td>2</td>
+      <td><strong>3.00</strong></td>
+      <td><span class="badge badge-tier2">Tier 2 (Operational Dependency)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-10</strong></td>
+      <td><strong>Mailgun Technologies Inc. (Sinch)</strong></td>
+      <td>Directly Managed (In Our Hands)</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td><strong>2.00</strong></td>
+      <td><span class="badge badge-tier3">Tier 3 (Supporting Service)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-11</strong></td>
+      <td><strong>Microsoft Graph API (Microsoft Corporation)</strong></td>
+      <td>MSXI Corporate Managed</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td><strong>2.00</strong></td>
+      <td><span class="badge badge-tier3">Tier 3 (Supporting Service)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-12</strong></td>
+      <td><strong>Docker Hub / Docker Registry (Docker Inc.)</strong></td>
+      <td>MSXI Corporate Managed</td>
+      <td>1</td>
+      <td>4</td>
+      <td>4</td>
+      <td>2</td>
+      <td><strong>2.65</strong></td>
+      <td><span class="badge badge-tier2">Tier 2 (Operational Dependency)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-13</strong></td>
+      <td><strong>jsDelivr (ProspectOne / CDN)</strong></td>
+      <td>External SaaS / Client CDN</td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>1</td>
+      <td><strong>1.50</strong></td>
+      <td><span class="badge badge-tier3">Tier 3 (Supporting Service)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-14</strong></td>
+      <td><strong>Google Fonts (Google LLC)</strong></td>
+      <td>External SaaS / Client CDN</td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>1</td>
+      <td><strong>1.50</strong></td>
+      <td><span class="badge badge-tier3">Tier 3 (Supporting Service)</span></td>
+    </tr>
+    <tr>
+      <td><strong>SP-15</strong></td>
+      <td><strong>UI Avatars (ui-avatars.com)</strong></td>
+      <td>External SaaS / Client API</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td><strong>1.00</strong></td>
+      <td><span class="badge badge-tier3">Tier 3 (Supporting Service)</span></td>
+    </tr>
+  </table>
+
+  <h2>2. Automated Compliance Verification Proof</h2>
+  <table>
+    <tr><th>Control ID</th><th>Requirement</th><th>Target Asset</th><th>Status</th><th>Auditor Details</th></tr>
+    <tr>
+      <td><strong>CIS-15.3-MET-1</strong></td>
+      <td>Service Provider Classification Methodology Defined</td>
+      <td><code>CIS_15.3/APPRAISO_SERVICE_PROVIDER_CLASSIFICATION_METHODOLOGY.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Found formal methodology MET-SEC-CIS-15.3 with weighted 4-factor scoring model (Data, Criticality, Dependency, Access).</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-MTX-2</strong></td>
+      <td>Classification Matrix Populated for All Providers</td>
+      <td><code>CIS_15.3/CIS_15_3_SERVICE_PROVIDER_CLASSIFICATION_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Matrix scored across 15 providers (all 15 verified services); 4 dimensions computed with rationales and review dates.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-T1-3</strong></td>
+      <td>Tier 1 Mission Critical Providers Evaluated</td>
+      <td><code>CIS_15.3/CIS_15_3_SERVICE_PROVIDER_CLASSIFICATION_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>GCP, Vertex AI, MSXI, Cloud Identity, Firebase, and Entra ID confirmed Tier 1 (Scores 4.30 - 5.00).</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-T2-4</strong></td>
+      <td>Tier 2 Operational Dependency Providers Evaluated</td>
+      <td><code>CIS_15.3/CIS_15_3_SERVICE_PROVIDER_CLASSIFICATION_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Document AI, GitHub Enterprise, Qdrant, and Docker Hub confirmed Tier 2 (Scores 2.65 - 3.85).</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-T3-5</strong></td>
+      <td>Tier 3 Supporting Services Evaluated</td>
+      <td><code>CIS_15.3/CIS_15_3_SERVICE_PROVIDER_CLASSIFICATION_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Mailgun, Microsoft Graph API, jsDelivr, Google Fonts, and UI Avatars confirmed Tier 3 supporting services (Scores 1.00 - 2.00).</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-BND-6</strong></td>
+      <td>Management Boundaries Factored into Classification</td>
+      <td><code>CIS_15.3/CIS_15_3_SERVICE_PROVIDER_CLASSIFICATION_MATRIX.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Distinguishes Directly Managed assets from MSXI Corporate Managed upstream dependencies and External client utilities across all 15 providers.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.3-REV-7</strong></td>
+      <td>Annual Classification Review Signoff Completed</td>
+      <td><code>CIS_15.3/ANNUAL_CLASSIFICATION_REVIEW_RECORD.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Classification tiers and composite risk scores formally approved for 2026-2027 cycle; next review due Nov 2027.</td>
+    </tr>
+  </table>
+
+  <h2>3. Annual Governance Review Sign-Off</h2>
+  <p><strong>Baseline Period:</strong> November 17, 2026 — November 17, 2027<br>
+  <strong>Approvals:</strong> Head of Cloud Security & Compliance, MSXI Data Governance Officer, Lead DevOps Engineer.<br>
+  <strong>Status:</strong> COMPLIANT & ACTIVELY ENFORCED.</p>
+
+  <div class="footer">
+    Appraiso Cloud Security Governance • Generated automatically by verify_repo_classification_baseline.ps1
+  </div>
+</div>
+</body>
+</html>

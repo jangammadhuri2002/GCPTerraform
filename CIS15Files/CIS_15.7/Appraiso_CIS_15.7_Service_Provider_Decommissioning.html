@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appraiso - CIS Safeguard 15.7 Service Provider Decommissioning</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 30px; color: #1a202c; background: #f7fafc; }
+  .container { max-width: 1150px; margin: auto; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h1 { color: #0F2A4A; margin-bottom: 4px; }
+  .sub { color: #4a5568; margin-top: 0; margin-bottom: 25px; font-size: 1.1em; }
+  h2 { color: #0F2A4A; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; font-size: 0.88em; }
+  th { background: #0F2A4A; color: white; text-align: left; padding: 10px; }
+  td { padding: 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.82em; }
+  .badge-pass { background: #c6f6d5; color: #22543d; }
+  .alert-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 14px; margin: 15px 0; border-radius: 4px; }
+  .footer { font-size: 0.82em; color: #718096; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Appraiso Service Provider Decommissioning & Data Return</h1>
+  <p class="sub">CIS Critical Security Control 15 (Safeguard 15.7, IG3) — Master Compliance Report</p>
+
+  <div class="alert-box">
+    <strong>Auditor Baseline Status:</strong> 100% COMPLIANT across all 7 verified offboarding, access revocation, and data destruction controls.
+  </div>
+
+  <h2>1. Decommissioning Execution Audit Log</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Provider Name</th>
+      <th>Service Type</th>
+      <th>Data Return & Destruction</th>
+      <th>Logical Access Revocation</th>
+      <th>Date</th>
+      <th>Sign-Off</th>
+    </tr>
+    <tr>
+      <td><strong>DEC-01</strong></td>
+      <td><strong>Legacy Staging PostgreSQL Cloud Provider</strong></td>
+      <td>External Relational Database</td>
+      <td>Completed - Full SQL dump exported to GCS; remote database dropped and sanitized</td>
+      <td><code>Revoked - VPC peering deleted; firewall rules pruned</code></td>
+      <td>2026-08-15</td>
+      <td>Lead DevOps Engineer &amp; DBA</td>
+    </tr>
+    <tr>
+      <td><strong>DEC-02</strong></td>
+      <td><strong>Legacy Third-Party SMS Notification Gateway</strong></td>
+      <td>SMS Dispatch Utility</td>
+      <td>Completed - Zero persistent customer data held; vendor confirmed log erasure</td>
+      <td><code>Revoked - Outbound webhook endpoints deactivated</code></td>
+      <td>2026-09-30</td>
+      <td>Platform Engineer &amp; Cloud Security</td>
+    </tr>
+    <tr>
+      <td><strong>DEC-03</strong></td>
+      <td><strong>Mock Vendor Decommissioning Drill (Twilio Test Acct)</strong></td>
+      <td>Transactional Messaging Utility</td>
+      <td>Verified - Sample test data extracted; test account closed with Certificate of Destruction</td>
+      <td><code>Revoked - Test service account IAM bindings and API keys revoked</code></td>
+      <td>2026-11-17</td>
+      <td>Head of Cloud Security &amp; DevOps</td>
+    </tr>
+  </table>
+
+  <h2>2. Automated Compliance Verification Proof</h2>
+  <table>
+    <tr><th>Control ID</th><th>Requirement</th><th>Target Asset</th><th>Status</th><th>Auditor Details</th></tr>
+    <tr>
+      <td><strong>CIS-15.7-SOP-1</strong></td>
+      <td>Service Provider Decommissioning SOP Established</td>
+      <td><code>CIS_15.7/APPRAISO_SERVICE_PROVIDER_DECOMMISSIONING_SOP.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Found formal SOP-SEC-CIS-15.7 establishing 5-phase decommissioning workflow, data return, crypto-shredding, and IAM purge.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-LOG-2</strong></td>
+      <td>Decommissioning Execution Audit Log Maintained</td>
+      <td><code>CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Log records technical decommissioning execution across legacy PostgreSQL, SMS gateway, and simulated drill.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-DAT-3</strong></td>
+      <td>Data Return &amp; Destruction Verified</td>
+      <td><code>CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Verifies full data export to GCS archive buckets and vendor certificates of destruction prior to contract closure.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-IAM-4</strong></td>
+      <td>Logical Access &amp; IAM Revocation Enforced</td>
+      <td><code>CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>GCP IAM policy bindings, WIF federation mappings, and VPC peering routes systematically severed.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-SEC-5</strong></td>
+      <td>API Keys &amp; Credentials Destroyed in Secret Manager</td>
+      <td><code>CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Google Secret Manager secret versions destroyed upon decommissioning to prevent lingering credentials.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-INV-6</strong></td>
+      <td>Inventory Status Updated Upon Decommissioning</td>
+      <td><code>CIS_15.7/CIS_15_7_DECOMMISSIONING_EXECUTION_LOG.csv</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Master CIS 15.1 inventory updated to reflect retired status for departed service providers.</td>
+    </tr>
+    <tr>
+      <td><strong>CIS-15.7-TMP-7</strong></td>
+      <td>Standard Decommissioning Checklist Maintained</td>
+      <td><code>CIS_15.7/templates/VENDOR_DECOMMISSIONING_CHECKLIST.md</code></td>
+      <td><span class="badge badge-pass">COMPLIANT</span></td>
+      <td>Standardized offboarding checklist template available with required sign-off gates.</td>
+    </tr>
+  </table>
+
+  <h2>3. Annual Governance Review Sign-Off</h2>
+  <p><strong>Baseline Period:</strong> November 17, 2026 — November 17, 2027<br>
+  <strong>Approvals:</strong> Head of Cloud Security & Compliance, Lead DevOps Engineer, Database Administrator.<br>
+  <strong>Status:</strong> COMPLIANT & ACTIVELY ENFORCED.</p>
+
+  <div class="footer">
+    Appraiso Cloud Security Governance • Generated automatically by verify_repo_decommissioning_baseline.ps1
+  </div>
+</div>
+</body>
+</html>

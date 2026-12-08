@@ -1,0 +1,26 @@
+Windows Registry Editor Version 5.00
+
+; Appraiso Enterprise Cybersecurity Governance
+; CIS Control 8: Safeguard 8.8 — Collect Command-Line Audit Logs
+; Windows Registry Configuration: Command-Line Auditing in Event 4688 & PowerShell ScriptBlock Logging
+
+; 1. Enable Command-Line in Process Creation (Event ID 4688)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit]
+"ProcessCreationIncludeCmdLine_Enabled"=dword:00000001
+
+; 2. Enable PowerShell Script Block Logging (Event ID 4104)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging]
+"EnableScriptBlockLogging"=dword:00000001
+"EnableScriptBlockInvocationLogging"=dword:00000001
+
+; 3. Enable PowerShell Transcription (Event ID 4103)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription]
+"EnableTranscripting"=dword:00000001
+"EnableInvocationHeader"=dword:00000001
+"OutputDirectory"="C:\\ProgramData\\Appraiso\\AuditLogs\\PowerShellTranscripts"
+
+; 4. Enable Module Logging
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ModuleLogging]
+"EnableModuleLogging"=dword:00000001
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ModuleLogging\ModuleNames]
+"*"="*"

@@ -52,7 +52,7 @@ foreach ($b in $BUCKETS) {
     $bucketName = $b.ToString().Trim()
     Write-Host "----------------------------------------------------------" -ForegroundColor Gray
     Write-Host "Lifecycle Rules for gs://${bucketName}:" -ForegroundColor Green
-    gcloud storage buckets describe "gs://${bucketName}" --format="json(lifecycle.rule)"
+    gcloud storage buckets describe "gs://${bucketName}" --format="json(lifecycle_config.rule)"
 }
 
 # 3. Saving JSON & CSV Evidence
